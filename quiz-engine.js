@@ -10,6 +10,7 @@ function initQuiz(questions) {
   let selectedVoice;
   let run;
   let round = 0;
+  let completedRounds = 0;
   let revealed = false;
   let playbackState = 'ready';
 
@@ -112,7 +113,8 @@ function initQuiz(questions) {
   const reactions = ['Boa! Quem acertou, digita eu!', 'Acertou essa? Digita eu no chat!', 'Parabéns a quem acertou! Agora, vamos pra próxima.'];
 
   function invitation(number) {
-    return number % 5 === 0
+    const position = number % 28;
+    return position === 12 || position === 0
       ? 'Tá curtindo o quiz? Deixa o like e compartilha a live. E se quiser apoiar com uma rosa ou outro presente, ajuda muito. Valeu! Bora pra próxima!'
       : '';
   }
@@ -133,14 +135,17 @@ function initQuiz(questions) {
     render();
     timer(0, '✓', 'Resposta revelada');
     await speak('A resposta é... letra ' + letters[answer] + '! ' + alternatives[answer] + '. ' + why, signal, { pitch: 1.09 });
-    const ask = invitation(round + 1);
+    const ask = invitation(completedRounds + 1);
     await speak(ask ? 'Acertou? Digita eu no chat!' : reactions[round % reactions.length], signal, { rate: 1.06, pitch: 1.1 });
     if (ask) {
       if (!signal.aborted) get('score').textContent = 'Curta, compartilhe e, se quiser apoiar, envie uma rosa 🌹';
       await speak(ask, signal, { rate: 1.03 });
     }
     await wait(1000, signal);
-    if (!signal.aborted) round = (round + 1) % questions.length;
+    if (!signal.aborted) {
+      completedRounds++;
+      round = (round + 1) % questions.length;
+    }
   }
 
   async function begin() {
