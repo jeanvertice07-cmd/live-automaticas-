@@ -66,7 +66,14 @@ li[aria-current=true] .file-name{color:#503bb7;font-weight:700}
 </form>
 <p id="link-status" role="status">Cole um link do YouTube ou um link direto para um arquivo de vídeo.</p>
 <a id="origin" target="_blank" rel="noopener noreferrer" hidden></a>
-<p><a href="https://github.com/jeanvertice07-cmd/live-automaticas-/archive/refs/heads/main.zip">Baixador gratuito para Windows</a></p>
+<details id="windows-download"><summary>Baixar vídeo pelo CMD no Windows</summary>
+<p>Abra o Prompt de Comando e instale as ferramentas gratuitas uma vez.</p>
+<pre style="white-space:pre-wrap">winget install --id yt-dlp.yt-dlp --exact --source winget
+winget install --id DenoLand.Deno --exact --source winget
+winget install --id Gyan.FFmpeg --exact --source winget</pre>
+<p>Feche e reabra o CMD. Troque LINK_DO_VIDEO pelo seu link.</p>
+<pre style="white-space:pre-wrap">yt-dlp --no-playlist --merge-output-format mp4 -f "bv[ext=mp4][vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]" -P "%USERPROFILE%\Downloads" -- "LINK_DO_VIDEO"</pre>
+<p>Depois, abra o MP4 da pasta Downloads em Selecionar vídeos.</p></details>
 </section>
 <section class="card" aria-label="Reprodução">
 <div class="toolbar">
@@ -377,7 +384,8 @@ byId('import-form').addEventListener('submit', async event => {
       return;
     }
     if (event.submitter?.value === 'save') {
-      linkStatus('No Windows, baixe e extraia o ZIP, abra Baixar-video.cmd e cole o link novamente. Depois, selecione o MP4 salvo no player.', 'https://github.com/jeanvertice07-cmd/live-automaticas-/archive/refs/heads/main.zip', 'Baixar ferramenta gratuita para Windows');
+      byId('windows-download').open = true;
+      linkStatus('Os comandos para baixar o vídeo foram abertos abaixo.');
       return;
     }
     enqueue([{ name: 'YouTube · ' + youtubeId, youtubeId }]);
