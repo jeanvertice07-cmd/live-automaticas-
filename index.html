@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player de live</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#20212c;font:15px/1.5 system-ui,sans-serif}
+main{max-width:880px;margin:auto;padding:clamp(18px,4vw,42px)}
+h1{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em;margin:0 0 18px}
+h2{margin:0;font-size:17px}
+#import-form{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:9px}
+#import-form input{flex:1 1 240px;min-width:0;font:inherit;padding:8px 10px;border:1px solid #d9dce5;border-radius:8px}
+#link-status{margin:8px 0 0;color:#545869;overflow-wrap:anywhere}
+#origin{display:inline-block;margin-top:5px;color:#503bb7}
+button,select,.upload{font:inherit;border:1px solid #d9dce5;border-radius:8px;padding:7px 11px;background:white;color:inherit}
+button,.upload{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #6050d5;outline-offset:2px}
+.card{padding:15px;background:white;border:1px solid #e2e4eb;border-radius:14px;margin-top:14px}
+#drop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-style:dashed}
+#drop.active{background:#ece9ff;border-color:#5947c5}
+.upload{background:#503bb7;color:white;border-color:transparent;font-weight:650}
+#files{position:absolute;width:1px;height:1px;opacity:0}
+#files:focus-visible+.upload{outline:3px solid #6050d5;outline-offset:2px}
+.toolbar,.options,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.toolbar{justify-content:space-between;margin-bottom:10px}
+#screen{position:relative;display:grid;place-items:center;margin:auto;background:#101116;color:#c9cbd6;border-radius:10px;overflow:hidden;width:min(100%,560px);height:clamp(160px,34vw,315px)}
+#screen.vertical{width:min(100%,240px);height:auto;aspect-ratio:9/16}
+#screen.youtube{width:100%;height:auto;min-height:200px;aspect-ratio:16/9}
+#youtube-host,#youtube-host iframe{width:100%;height:100%;min-height:200px;border:0}
+#youtube-host{position:absolute;inset:0}
+#screen.vertical #video:not([hidden]){position:absolute;width:var(--w,100%);height:var(--h,100%);left:var(--x,0%);top:var(--y,0%);max-width:none;object-fit:fill}
+#framing{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+#framing label{display:grid;gap:3px}
+#file-actions{margin-top:8px}
+video{display:block;width:100%;height:100%;object-fit:contain;min-height:0}
+[hidden]{display:none!important}
+#screen:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+#screen:fullscreen.vertical{width:min(100vw,56.25vh);height:min(100vh,177.78vw);margin:auto}
+#screen:fullscreen.youtube #youtube-host{inset:0}
+#status{margin:9px 0 0;color:#545869;overflow-wrap:anywhere}
+ol{padding:0;margin:10px 0 0;list-style:none}
+li{border-top:1px solid #eeeff4;padding:9px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+li[aria-current=true] .file-name{color:#503bb7;font-weight:700}
+.file-name{overflow-wrap:anywhere;text-align:left;border:0;background:none;padding:4px 0;min-width:0}
+.actions{flex-shrink:0}
+.actions button{padding:3px 8px}
+@media(max-width:500px){.actions{gap:4px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Player de live</h1>
+<section class="card" id="drop" aria-label="Adicionar vídeos">
+<span>Arraste seus vídeos para cá</span>
+<div><input id="files" type="file" accept="video/*,.mkv,.m4v" multiple aria-label="Selecionar vídeos"><label class="upload" for="files">Selecionar vídeos</label></div>
+</section>
+<section class="card" aria-labelledby="link-title">
+<h2 id="link-title">Adicionar por link</h2>
+<form id="import-form">
+<input id="media-url" type="url" required placeholder="https://…" aria-label="Link do vídeo">
+<button type="submit" name="operation" value="play">Adicionar à fila</button>
+<button type="submit" name="operation" value="save">Baixar e adicionar</button>
+</form>
+<p id="link-status" role="status">Cole um link do YouTube ou um link direto para um arquivo de vídeo.</p>
+<a id="origin" target="_blank" rel="noopener noreferrer" hidden></a>
+</section>
+<section class="card" aria-label="Reprodução">
+<div class="toolbar">
+<label>Ao terminar <select id="mode"><option value="queue">Repetir a fila</option><option value="single">Repetir o vídeo atual</option></select></label>
+<div class="options"><label><input id="vertical" type="checkbox"> Prévia 9:16</label><button id="full" disabled>Tela cheia</button></div>
+</div>
+<div id="screen"><span id="placeholder">Adicione um vídeo para começar</span><video id="video" controls playsinline preload="metadata" hidden></video><div id="youtube-host" hidden></div></div>
+<div id="framing" hidden>
+<label>Posição horizontal <input id="pan-x" type="range" min="0" max="100" value="50"></label>
+<label>Posição vertical <input id="pan-y" type="range" min="0" max="100" value="50"></label>
+<label>Zoom <input id="zoom" type="range" min="100" max="250" value="100"></label>
+</div>
+<div id="file-actions" hidden><button id="toggle-play" type="button">Pausar</button></div>
+<p id="status" role="status">Selecione um ou mais arquivos do seu computador.</p>
+</section>
+<section class="card" aria-labelledby="queue-title">
+<h2 id="queue-title">Fila de reprodução</h2>
+<ol id="queue"></ol>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const video = byId('video');
+const files = byId('files');
+const mode = byId('mode');
+const screen = byId('screen');
+const drop = byId('drop');
+const queue = [];
+let current = null;
+let youtubePlayer;
+let youtubeApi;
+let playbackVersion = 0;
+const host = byId('youtube-host');
+
+function updateFraming() {
+  const canCrop = Boolean(current && !current.youtubeId);
+  const vertical = canCrop && byId('vertical').checked;
+  screen.classList.toggle('vertical', vertical);
+  screen.classList.toggle('youtube', Boolean(current?.youtubeId));
+  byId('framing').hidden = !vertical;
+  byId('file-actions').hidden = !vertical;
+  byId('vertical').disabled = !canCrop;
+  video.controls = !vertical;
+  if (!vertical || !video.videoWidth || !screen.clientWidth || !screen.clientHeight) return;
+  const zoom = Number(byId('zoom').value) / 100;
+  const scale = Math.max(screen.clientWidth / video.videoWidth, screen.clientHeight / video.videoHeight) * zoom;
+  const width = video.videoWidth * scale;
+  const height = video.videoHeight * scale;
+  screen.style.setProperty('--w', width / screen.clientWidth * 100 + '%');
+  screen.style.setProperty('--h', height / screen.clientHeight * 100 + '%');
+  screen.style.setProperty('--x', (1 - width / screen.clientWidth) * Number(byId('pan-x').value) + '%');
+  screen.style.setProperty('--y', (1 - height / screen.clientHeight) * Number(byId('pan-y').value) + '%');
+}
+
+function loadYoutubeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT);
+  if (youtubeApi) return youtubeApi;
+  youtubeApi = new Promise((resolve, reject) => {
+    window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+    const script = document.createElement('script');
+    script.src = 'https://www.youtube.com/iframe_api';
+    script.onerror = () => {
+      youtubeApi = null;
+      script.remove();
+      reject(new Error('YouTube indisponível'));
+    };
+    document.head.append(script);
+  });
+  return youtubeApi;
+}
+
+function clearYoutube() {
+  youtubePlayer?.destroy();
+  youtubePlayer = null;
+  host.replaceChildren();
+  host.hidden = true;
+}
+
+function advance() {
+  if (!current) return;
+  play(mode.value === 'single' ? current : queue[(queue.indexOf(current) + 1) % queue.length]);
+}
+
+async function playYoutube(item, version) {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  video.hidden = true;
+  host.hidden = false;
+  const target = document.createElement('div');
+  host.append(target);
+  try {
+    const api = await loadYoutubeApi();
+    if (version !== playbackVersion) return;
+    youtubePlayer = new api.Player(target, {
+      videoId: item.youtubeId,
+      playerVars: { playsinline: 1, origin: location.origin },
+      events: {
+        onReady: event => {
+          if (version !== playbackVersion) return;
+          const bounds = host.getBoundingClientRect();
+          const width = Math.max(0, Math.min(bounds.right, innerWidth) - Math.max(bounds.left, 0));
+          const height = Math.max(0, Math.min(bounds.bottom, innerHeight) - Math.max(bounds.top, 0));
+          if (!document.hidden && width * height > bounds.width * bounds.height / 2) {
+            event.target.playVideo();
+          } else {
+            status('Pressione ▶ no player do YouTube para iniciar.');
+          }
+        },
+        onAutoplayBlocked: () => {
+          if (version === playbackVersion) status('Pressione ▶ no player do YouTube para iniciar.');
+        },
+        onStateChange: event => {
+          if (version !== playbackVersion) return;
+          if (event.data === api.PlayerState.ENDED) advance();
+          if (event.data === api.PlayerState.PLAYING) status('Reproduzindo vídeo do YouTube');
+        },
+        onError: () => {
+          if (version === playbackVersion) status('O YouTube não conseguiu reproduzir o vídeo incorporado. Confira se ele permite incorporação.');
+        }
+      }
+    });
+  } catch {
+    if (version === playbackVersion) status('Não foi possível carregar o player do YouTube.');
+  }
+}
+
+function status(message) {
+  byId('status').textContent = message;
+}
+
+function syncLoop() {
+  video.loop = mode.value === 'single' || queue.length === 1;
+}
+
+function play(item) {
+  current = item;
+  const version = ++playbackVersion;
+  clearYoutube();
+  byId('placeholder').hidden = true;
+  updateFraming();
+  if (item.youtubeId) {
+    renderQueue();
+    status('Carregando vídeo do YouTube…');
+    void playYoutube(item, version);
+    return;
+  }
+  video.src = item.url;
+  video.hidden = false;
+  byId('placeholder').hidden = true;
+  syncLoop();
+  renderQueue();
+  status('Selecionado: ' + item.name);
+  video.play().catch(error => {
+    if (current !== item || error.name === 'AbortError' || video.error) return;
+    status('Pressione ▶ no player para reproduzir ' + item.name + '.');
+  });
+}
+
+function addFiles(selection) {
+  const accepted = Array.from(selection).filter(file => file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v|mkv|avi|ogv)$/i.test(file.name));
+  if (!accepted.length) {
+    status('Selecione um arquivo de vídeo. MP4 com H.264 e AAC é uma opção para usar no Chrome ou Edge.');
+    return;
+  }
+  enqueue(accepted.map(file => ({ name: file.name, url: URL.createObjectURL(file), local: true })));
+}
+
+function enqueue(items) {
+  queue.push(...items);
+  if (!current) {
+    play(queue[0]);
+  } else {
+    syncLoop();
+    renderQueue();
+  }
+}
+
+function move(item, offset) {
+  const index = queue.indexOf(item);
+  const destination = index + offset;
+  if (destination < 0 || destination >= queue.length) return;
+  queue.splice(index, 1);
+  queue.splice(destination, 0, item);
+  renderQueue();
+}
+
+function remove(item) {
+  const index = queue.indexOf(item);
+  queue.splice(index, 1);
+  if (current === item) {
+    if (queue.length) {
+      play(queue[index % queue.length]);
+    } else {
+      current = null;
+      playbackVersion++;
+      clearYoutube();
+      updateFraming();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      video.hidden = true;
+      byId('placeholder').hidden = false;
+      status('Selecione um ou mais arquivos do seu computador.');
+    }
+  }
+  if (item.local) URL.revokeObjectURL(item.url);
+  syncLoop();
+  renderQueue();
+}
+
+function button(label, action, title = label) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = label;
+  element.setAttribute('aria-label', title);
+  element.onclick = action;
+  return element;
+}
+
+function renderQueue() {
+  const list = byId('queue');
+  const rows = queue.map((item, index) => {
+    const row = document.createElement('li');
+    const name = button((index + 1) + '. ' + item.name, () => play(item));
+    name.className = 'file-name';
+    if (item === current) row.setAttribute('aria-current', 'true');
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    const up = button('↑', () => move(item, -1), 'Subir ' + item.name);
+    const down = button('↓', () => move(item, 1), 'Descer ' + item.name);
+    const removeButton = button('×', () => remove(item), 'Remover ' + item.name);
+    up.disabled = index === 0;
+    down.disabled = index === queue.length - 1;
+    actions.append(up, down, removeButton);
+    row.append(name, actions);
+    return row;
+  });
+  list.replaceChildren(...rows);
+  byId('full').disabled = !current;
+}
+
+const videoExtension = /\.(mp4|webm|mov|m4v|mkv|avi|ogv)$/i;
+
+function describeLink(url) {
+  const host = url.hostname;
+  const site = domain => host === domain || host.endsWith('.' + domain);
+  if (site('youtube.com') || site('youtu.be')) {
+    const [, section, id] = url.pathname.split('/');
+    const candidate = site('youtu.be') ? section : section === 'watch' ? url.searchParams.get('v') : ['shorts', 'live', 'embed'].includes(section) ? id : '';
+    return { platform: 'youtube', youtubeId: /^[A-Za-z0-9_-]{11}$/.test(candidate || '') ? candidate : null };
+  }
+  if (site('tiktok.com')) return { platform: 'tiktok' };
+  let name = url.pathname.split('/').pop() || 'video';
+  try { name = decodeURIComponent(name); } catch {}
+  name = name.replace(/[^\p{L}\p{N}_. -]/gu, '_').slice(0, 120);
+  return { name: videoExtension.test(name) ? name : 'video-' + host };
+}
+
+function linkStatus(message, link, label) {
+  byId('link-status').textContent = message;
+  const anchor = byId('origin');
+  anchor.hidden = !link;
+  anchor.href = link || '#';
+  anchor.textContent = label || '';
+}
+
+async function downloadToDisk(url, name) {
+  if (!window.showSaveFilePicker) {
+    linkStatus('Abra o arquivo no navegador, salve-o e selecione o vídeo salvo no player.', url.href, 'Abrir arquivo original');
+    return;
+  }
+  const handle = await window.showSaveFilePicker({ suggestedName: name });
+  linkStatus('Baixando o vídeo para o computador…');
+  const response = await fetch(url.href, { credentials: 'omit' });
+  if (!response.ok || !response.body) throw new Error('Download indisponível');
+  const contentType = (response.headers.get('content-type') || '').split(';')[0].trim();
+  const videoFile = contentType.startsWith('video/') ||
+    ((!contentType || contentType === 'application/octet-stream') && videoExtension.test(name));
+  if (!videoFile) {
+    await response.body.cancel();
+    throw new Error('A URL não aponta para um arquivo de vídeo');
+  }
+  const destination = await handle.createWritable();
+  await response.body.pipeTo(destination);
+  const file = await handle.getFile();
+  enqueue([{ name: file.name, url: URL.createObjectURL(file), local: true }]);
+  linkStatus('Vídeo salvo e adicionado à fila.');
+}
+
+byId('import-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = byId('media-url');
+  let url;
+  try { url = new URL(input.value.trim()); } catch {
+    linkStatus('Digite um link válido.');
+    return;
+  }
+  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) {
+    linkStatus('Use um link HTTP ou HTTPS sem credenciais.');
+    return;
+  }
+  const { platform, name, youtubeId } = describeLink(url);
+  if (platform === 'youtube') {
+    if (!youtubeId) {
+      linkStatus('Cole o endereço de um vídeo específico do YouTube.');
+      return;
+    }
+    if (event.submitter?.value === 'save') {
+      linkStatus('Para reenquadrar o seu vídeo em 9:16, baixe o MP4 no YouTube Studio e selecione o arquivo aqui.', 'https://studio.youtube.com/', 'Abrir YouTube Studio');
+      return;
+    }
+    enqueue([{ name: 'YouTube · ' + youtubeId, youtubeId }]);
+    linkStatus('Vídeo do YouTube adicionado à fila.');
+    return;
+  }
+  if (platform === 'tiktok') {
+    linkStatus('No app TikTok, abra a publicação, toque em Compartilhar e depois em Salvar vídeo. Depois, selecione o arquivo salvo aqui.', url.href, 'Abrir publicação');
+    return;
+  }
+  if (event.submitter?.value !== 'save') {
+    enqueue([{ name, url: url.href, local: false }]);
+    linkStatus('Link adicionado à fila.');
+    return;
+  }
+  const button = event.submitter;
+  button.disabled = true;
+  try {
+    await downloadToDisk(url, name);
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      linkStatus('Download cancelado.');
+    } else {
+      linkStatus('Confira se o link abre o arquivo de vídeo. Se abrir, salve pelo navegador e selecione o arquivo aqui.', url.href, 'Abrir arquivo original');
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
+
+files.addEventListener('change', () => {
+  addFiles(files.files);
+  files.value = '';
+});
+drop.addEventListener('dragover', event => {
+  event.preventDefault();
+  drop.classList.add('active');
+});
+drop.addEventListener('dragleave', event => {
+  if (!drop.contains(event.relatedTarget)) drop.classList.remove('active');
+});
+drop.addEventListener('drop', event => {
+  event.preventDefault();
+  drop.classList.remove('active');
+  addFiles(event.dataTransfer.files);
+});
+mode.addEventListener('change', () => {
+  syncLoop();
+  if (current && !current.youtubeId && video.ended) play(current);
+});
+video.addEventListener('ended', () => {
+  if (!current || !video.ended) return;
+  advance();
+});
+video.addEventListener('error', () => {
+  if (current && video.currentSrc === current.url) {
+    status('Não foi possível abrir ' + current.name + '. Experimente uma versão em MP4 com vídeo H.264 e áudio AAC ou escolha outro arquivo.');
+  }
+});
+video.addEventListener('playing', () => {
+  if (current) status('Reproduzindo: ' + current.name);
+});
+byId('vertical').addEventListener('change', updateFraming);
+for (const id of ['pan-x', 'pan-y', 'zoom']) byId(id).addEventListener('input', updateFraming);
+video.addEventListener('loadedmetadata', updateFraming);
+video.addEventListener('play', () => { byId('toggle-play').textContent = 'Pausar'; });
+video.addEventListener('pause', () => { byId('toggle-play').textContent = 'Reproduzir'; });
+byId('toggle-play').onclick = () => {
+  if (video.paused) video.play().catch(() => status('Não foi possível iniciar a reprodução.'));
+  else video.pause();
+};
+new ResizeObserver(updateFraming).observe(screen);
+updateFraming();
+byId('full').onclick = async () => {
+  try {
+    await screen.requestFullscreen();
+  } catch {
+    status('Use o botão de tela cheia nos controles do vídeo.');
+  }
+};
+</script>
+</body>
+</html>
