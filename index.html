@@ -66,6 +66,7 @@ li[aria-current=true] .file-name{color:#503bb7;font-weight:700}
 </form>
 <p id="link-status" role="status">Cole um link do YouTube ou um link direto para um arquivo de vídeo.</p>
 <a id="origin" target="_blank" rel="noopener noreferrer" hidden></a>
+<p><a href="https://github.com/jeanvertice07-cmd/live-automaticas-/archive/refs/heads/main.zip">Baixador gratuito para Windows</a></p>
 </section>
 <section class="card" aria-label="Reprodução">
 <div class="toolbar">
@@ -376,7 +377,7 @@ byId('import-form').addEventListener('submit', async event => {
       return;
     }
     if (event.submitter?.value === 'save') {
-      linkStatus('Para reenquadrar o seu vídeo em 9:16, baixe o MP4 no YouTube Studio e selecione o arquivo aqui.', 'https://studio.youtube.com/', 'Abrir YouTube Studio');
+      linkStatus('No Windows, baixe e extraia o ZIP, abra Baixar-video.cmd e cole o link novamente. Depois, selecione o MP4 salvo no player.', 'https://github.com/jeanvertice07-cmd/live-automaticas-/archive/refs/heads/main.zip', 'Baixar ferramenta gratuita para Windows');
       return;
     }
     enqueue([{ name: 'YouTube · ' + youtubeId, youtubeId }]);
