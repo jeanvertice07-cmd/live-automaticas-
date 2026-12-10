@@ -72,25 +72,29 @@ function initQuiz(questions) {
     const [question, alternatives, answer, why] = questions[round];
     get('stage').dataset.phase = revealed ? 'answer' : 'question';
     get('stage').style.setProperty('--hue', String(240 + (round * 29 % 82)));
-    get('round').textContent = 'Pergunta ' + (round + 1) + ' de ' + questions.length.toLocaleString('pt-BR');
+    get('stage').dataset.dense = question.length > 82 || alternatives.some(option => option.length > 32) || (revealed && why.length > 100) ? 'true' : 'false';
     get('question').textContent = question;
     get('choices').replaceChildren(...alternatives.map((option, index) => {
       const row = document.createElement('div');
       const letter = document.createElement('span');
+      const text = document.createElement('span');
       row.className = 'choice' + (revealed && index === answer ? ' correct' : '');
       row.style.animationDelay = index * 80 + 'ms';
       letter.className = 'letter';
       letter.textContent = letters[index];
-      row.append(letter, document.createTextNode(option));
+      text.className = 'choice-text';
+      text.textContent = option;
+      row.append(letter, text);
       return row;
     }));
     get('prompt').textContent = revealed ? 'Resposta · ' + letters[answer] : 'Responda A, B ou C no chat';
     get('reason').textContent = revealed ? why : '';
-    get('score').textContent = revealed ? 'Acertou? Digita EU no chat.' : 'A resposta aparece ao final da contagem';
+    get('score').textContent = revealed ? 'Acertou? Digita EU no chat.' : '';
   }
 
-  function timer(seconds, label = '00:' + String(seconds).padStart(2, '0')) {
-    get('timer').textContent = label;
+  function timer(seconds, symbol = String(seconds).padStart(2, '0'), label = seconds + ' segundos') {
+    get('timer').textContent = symbol;
+    get('timer').setAttribute('aria-label', label);
     get('timebar').style.width = seconds * 10 + '%';
   }
 
@@ -108,16 +112,15 @@ function initQuiz(questions) {
   const reactions = ['Boa! Quem acertou, digita eu!', 'Acertou essa? Digita eu no chat!', 'Parabéns a quem acertou! Agora, vamos pra próxima.'];
 
   function invitation(number) {
-    if (number % 24 === 0) return 'Se estiver curtindo o quiz e quiser apoiar a live, presentes são bem-vindos. Obrigado pela companhia!';
-    if (number % 16 === 0) return 'Compartilha a live com alguém que toparia esse desafio!';
-    if (number % 8 === 0) return 'Se você está curtindo o desafio, deixa um like pra gente!';
-    return '';
+    return number % 5 === 0
+      ? 'Tá curtindo o quiz? Deixa o like e compartilha a live. E se quiser apoiar com uma rosa ou outro presente, ajuda muito. Valeu! Bora pra próxima!'
+      : '';
   }
 
   async function playRound(signal) {
     revealed = false;
     render();
-    timer(10, 'Ouça');
+    timer(10, '–', 'Ouça a pergunta');
     const [question, alternatives, answer, why] = questions[round];
     const spokenChoices = alternatives.map((option, index) => 'Letra ' + letters[index] + ': ' + option + '.').join(' ');
     await speak(openings[round % openings.length] + ' ' + question, signal, { rate: 1.03, pitch: 1.08 });
@@ -128,16 +131,16 @@ function initQuiz(questions) {
     if (signal.aborted) return;
     revealed = true;
     render();
-    timer(0, 'Resposta');
+    timer(0, '✓', 'Resposta revelada');
     await speak('A resposta é... letra ' + letters[answer] + '! ' + alternatives[answer] + '. ' + why, signal, { pitch: 1.09 });
-    await speak(reactions[round % reactions.length], signal, { rate: 1.06, pitch: 1.1 });
     const ask = invitation(round + 1);
+    await speak(ask ? 'Acertou? Digita eu no chat!' : reactions[round % reactions.length], signal, { rate: 1.06, pitch: 1.1 });
     if (ask) {
-      if (!signal.aborted) get('score').textContent = ask;
+      if (!signal.aborted) get('score').textContent = 'Curta, compartilhe e, se quiser apoiar, envie uma rosa 🌹';
       await speak(ask, signal, { rate: 1.03 });
     }
     await wait(1000, signal);
-    if (!signal.aborted) round++;
+    if (!signal.aborted) round = (round + 1) % questions.length;
   }
 
   async function begin() {
@@ -148,13 +151,7 @@ function initQuiz(questions) {
     toggle.textContent = 'Pausar';
     toggle.setAttribute('aria-label', 'Pausar quiz');
     toggle.hidden = false;
-    while (round < questions.length && !signal.aborted) await playRound(signal);
-    if (signal.aborted) return;
-    playbackState = 'ended';
-    toggle.textContent = 'Reiniciar';
-    toggle.setAttribute('aria-label', 'Reiniciar quiz');
-    get('timer').textContent = 'Fim';
-    get('score').textContent = 'Todas as perguntas foram exibidas.';
+    while (!signal.aborted) await playRound(signal);
   }
 
   function onToggle() {
@@ -163,10 +160,9 @@ function initQuiz(questions) {
       playbackState = 'paused';
       toggle.textContent = 'Continuar';
       toggle.setAttribute('aria-label', 'Continuar quiz');
-      get('timer').textContent = 'Pausado';
+      timer(0, 'Ⅱ', 'Pausado');
       get('score').textContent = 'Ao continuar, esta pergunta será lida de novo.';
     } else if (playbackState !== 'ready') {
-      if (playbackState === 'ended') round = 0;
       void begin();
     }
   }
@@ -194,7 +190,7 @@ function initQuiz(questions) {
   synth?.addEventListener('voiceschanged', loadVoices);
   loadVoices();
   render();
-  timer(10, 'Ouça');
+  timer(10, '–', 'Ouça a pergunta');
 }
 
 if (Array.isArray(window.quizQuestions) && window.quizQuestions.length) {
