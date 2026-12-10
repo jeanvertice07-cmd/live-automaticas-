@@ -6,44 +6,55 @@
 <title>Quiz narrado</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090818;color:#fff;font:15px/1.42 system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}
 [hidden]{display:none!important}
-.stage{--hue:260;position:relative;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);container-type:inline-size;isolation:isolate;overflow:hidden;background:#11102c}
-.scenery{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(155deg,hsl(var(--hue) 60% 21%),#0d1029 52%,#10172f)}
-.ribbon{position:absolute;inset:-30% -55%;opacity:.7;background:conic-gradient(from 23deg,transparent 9%,#9978eb66 20%,transparent 36%,#41d0d395 48%,transparent 61%,#d760ad72 71%,transparent 85%);animation:orbit 22s linear infinite;filter:blur(28px)}
-.grid{position:absolute;inset:0;opacity:.23;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(#000,transparent 79%);animation:drift 8s linear infinite}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#090b13;color:#fff;font-family:system-ui,sans-serif}
+.stage{--hue:260;position:relative;isolation:isolate;overflow:hidden;width:min(100vw,56.25dvh);height:min(100dvh,177.78vw);container-type:inline-size;background:#121627}
+.scenery{position:absolute;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,hsl(var(--hue) 44% 21%),#121627 60%,#14202d)}
+.ribbon{position:absolute;inset:-35% -66%;opacity:.67;background:conic-gradient(from 20deg,transparent 12%,#7670f075 27%,transparent 40%,#4ccdb28a 52%,transparent 68%,#c57eff61 81%,transparent 92%);filter:blur(40px);animation:orbit 26s linear infinite}
+.grid{position:absolute;inset:0;opacity:.15;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(#000,transparent 80%);animation:drift 12s linear infinite}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes drift{to{background-position:26px 52px}}
 main{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:3cqw;padding:6cqw 7cqw 12cqw;text-align:center}
-.brand{font-size:4.7cqw;text-transform:uppercase;letter-spacing:.12em;font-weight:850;color:#d7c9ff}
-.meta{font-size:3.5cqw;color:#d0d6ef;margin-top:1cqw}
-.dial{width:25cqw;aspect-ratio:1;margin:0 auto 2cqw;display:grid;place-items:center;border-radius:50%;position:relative;background:#17142d;isolation:isolate}
-.dial::before{content:"";position:absolute;inset:-.6cqw;z-index:-2;border-radius:inherit;background:conic-gradient(#d48cff,#7cf1d7,#7451eb,#d48cff);animation:orbit 4s linear infinite}
-.dial::after{content:"";position:absolute;inset:.85cqw;z-index:-1;border-radius:inherit;background:#17142d}
-.timer{font-size:7cqw;font-weight:850;font-variant-numeric:tabular-nums}
-.track{height:1.4cqw;background:#b9a4ee38;border-radius:100px;overflow:hidden}
-#timebar{height:100%;background:linear-gradient(90deg,#9a6fff,#79f0d3);transition:width .35s linear}
+.brand{display:inline-block;margin:0;color:#d9d5f6;font-size:3.5cqw;letter-spacing:.17em;font-weight:800;text-transform:uppercase}
+.clock{width:18.5cqw;aspect-ratio:1;margin:0 auto 2.5cqw;display:grid;place-items:center;position:relative;isolation:isolate}
+.clock::before,.clock::after{content:"";position:absolute;border-radius:50%}
+.clock::before{inset:0;z-index:-2;background:conic-gradient(#8ef4d1,#ab92ff,#7c81ee,#8ef4d1);animation:orbit 5s linear infinite}
+.clock::after{inset:.85cqw;z-index:-1;background:#181b32}
+.timer{width:100%;padding:1cqw;font-size:7cqw;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.stage[data-phase="answer"] .clock::before{background:conic-gradient(#85e5ce,#3cab9d,#85e5ce)}
+.stage[data-phase="answer"] .timer{color:#aaf3d8}
+.track{height:1.05cqw;background:#c0b8f43c;border-radius:100px;overflow:hidden}
+#timebar{height:100%;background:linear-gradient(90deg,#a193ff,#8ef4d1);transition:width .45s linear}
 .content{align-self:center;min-width:0}
-h1{font-size:clamp(17px,7.05cqw,49px);line-height:1.06;letter-spacing:-.045em;margin:0 0 3cqw;overflow-wrap:anywhere}
-.choice{display:flex;align-items:center;text-align:left;gap:3cqw;min-height:10cqw;margin:1.8cqw 0;padding:1.35cqw 2.5cqw;font-size:4.5cqw;line-height:1.22;font-weight:740;background:#181630e8;border:1px solid #a6a5ee55;border-radius:3cqw;animation:slide .48s both}
-.letter{display:grid;place-items:center;flex:0 0 7cqw;height:7cqw;border-radius:1.6cqw;background:#352760;color:#e8d8ff}
-.correct{background:#153c36;border-color:#82f5c8;animation:slide .4s both, glow 2s .4s ease-in-out infinite}
-.correct .letter{background:#175544;color:#a6ffdf}
-@keyframes slide{from{opacity:0;transform:translateX(3cqw)}}
-@keyframes glow{50%{box-shadow:0 0 2.7cqw #8fffd75a}}
-.prompt{font-size:4.3cqw;margin:2cqw 0 1cqw;font-weight:780}
-.reason{font-size:3.5cqw;line-height:1.25;color:#defbee;margin:1.5cqw 0 0}
-.score{font-size:3.45cqw;line-height:1.28;color:#e7dafd;font-weight:620}
+h1{font-size:7cqw;line-height:1.09;letter-spacing:-.038em;margin:0 0 3cqw;text-wrap:balance;overflow-wrap:anywhere}
+#choices{display:grid;gap:1.7cqw}
+.choice{display:flex;align-items:center;gap:2.6cqw;min-height:10cqw;padding:1.3cqw 2.7cqw;background:#f6f5ff;color:#1f2139;text-align:left;font-size:4.55cqw;line-height:1.18;font-weight:700;border-radius:2.7cqw;border:1px solid #fff8;animation:rise .38s both}
+.choice-text{min-width:0;overflow-wrap:anywhere}
+.letter{display:grid;place-items:center;flex:0 0 6.6cqw;height:6.6cqw;border-radius:1.55cqw;background:#e7e1ff;color:#46358d;font-weight:850}
+.correct{background:#ddfff0;color:#123b31;border-color:#8ef4d1;animation:rise .35s both, glow 1.8s .4s ease-in-out infinite}
+.correct .letter{background:#b6f4dd;color:#185746}
+.stage[data-phase="answer"] .choice:not(.correct){background:#e2e3f0;color:#3c3e54}
+@keyframes rise{from{opacity:0;transform:translateY(2cqw)}}
+@keyframes glow{50%{box-shadow:0 0 2.8cqw #8ef4d160}}
+.prompt{font-size:3.6cqw;margin:2.6cqw 0 0;color:#dfdaf9;font-weight:780}
+.stage[data-phase="answer"] .prompt{color:#aaf3d8}
+.reason{font-size:3.35cqw;line-height:1.25;color:#eaf6f5;margin:1.4cqw 0 0;overflow-wrap:anywhere}
+.reason:empty{display:none}
+.stage[data-dense="true"] h1{font-size:5.95cqw}
+.stage[data-dense="true"] .choice{font-size:4cqw}
+.stage[data-dense="true"] #choices{gap:1.3cqw}
+.score{min-height:7.5cqw;font-size:3.3cqw;line-height:1.23;color:#e1dcf8;font-weight:620;overflow-wrap:anywhere}
+.score:empty{visibility:hidden}
 button,select,input{font:inherit}
-button{border:1px solid transparent;border-radius:8px;background:#654ce0;color:white;padding:.5em .9em;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #9efbd9;outline-offset:2px}
-#setup{position:absolute;bottom:0;left:0;width:100%;padding:3cqw 7cqw;background:#161430;font-size:3.8cqw;border-top:1px solid #b7a4ff66}
-#setup select{display:block;width:100%;margin:1cqw 0;padding:.3em;background:#fff;color:#13132b}
-.pace{display:flex;align-items:center;gap:2cqw;margin:1cqw 0 2cqw}
+button{border:1px solid transparent;border-radius:8px;background:#6954e9;color:#fff;padding:.47em .85em;cursor:pointer}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #aaf3d8;outline-offset:2px}
+#setup{position:absolute;bottom:0;left:0;width:100%;padding:3cqw 7cqw;background:#17192e;border-top:1px solid #b7a4ff66;font-size:3.7cqw}
+#setup select{display:block;width:100%;margin:1.2cqw 0;padding:.4em;background:#f8f7ff;color:#15152b;border-radius:6px}
+.pace{display:flex;align-items:center;gap:2cqw;margin:1.4cqw 0 2cqw}
 .pace input{flex:1;min-width:0}
 #voice-status:empty{display:none}
-#toggle-quiz{position:absolute;bottom:2cqw;right:4cqw;font-size:3.2cqw;background:#161430d9;border-color:#a8a3d366}
+#toggle-quiz{position:absolute;bottom:2cqw;right:4cqw;font-size:3cqw;background:#17192ede;border-color:#a8a3d355}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -51,8 +62,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 <div class="stage" id="stage">
 <div class="scenery" aria-hidden="true"><div class="ribbon"></div><div class="grid"></div></div>
 <main>
-<header><div class="brand">Quiz narrado</div><div class="meta" id="round"></div></header>
-<section><div class="dial"><div class="timer" id="timer"></div></div><div class="track"><div id="timebar"></div></div></section>
+<header><p class="brand">Quiz narrado</p></header>
+<section aria-label="Cronômetro"><div class="clock"><div class="timer" id="timer"></div></div><div class="track"><div id="timebar"></div></div></section>
 <section class="content"><h1 id="question"></h1><div id="choices"></div><p class="prompt" id="prompt"></p><p class="reason" id="reason"></p></section>
 <footer class="score" id="score"></footer>
 </main>
