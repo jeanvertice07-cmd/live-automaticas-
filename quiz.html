@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duelo do Chat</title>
+<title>Desafio de 20 segundos</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef0f6;color:#16172e;font-family:system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}
@@ -23,41 +23,27 @@ h1{font-size:8.5cqw;line-height:1.06;letter-spacing:-.045em;margin:2cqw 0 4cqw}
 .prompt{font-size:4.6cqw;font-weight:760;margin:1.5cqw 0}
 .reason{font-size:3.8cqw;color:#4d496b;min-height:9cqw;margin:1.5cqw 0}
 .score{font-size:3.8cqw;color:#4f3ab6;font-weight:780}
-#quick-start{position:absolute;z-index:2;bottom:3%;left:15%;width:70%;font-size:4cqw;font-weight:750} #thanks{position:absolute;top:19%;left:10%;right:10%;z-index:3;padding:3cqw;background:#211a47;color:white;text-align:center;border-radius:4cqw;font-weight:750;font-size:4.4cqw;box-shadow:0 10px 25px #211a4744}
-#thanks:not([hidden]){animation:pop .35s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(9px) scale(.93)}}
-.gear{position:absolute;top:1%;right:2%;background:transparent;color:#565474;font-size:4cqw;padding:.7cqw}
-button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:#5c47c8;color:white;padding:.55em .8em}
-dialog{border:0;border-radius:16px;color:#16172e;width:min(420px,92vw);box-shadow:0 16px 60px #221a5350}
-dialog::backdrop{background:#171232a0}
-dialog p{font-size:.88rem} .controls{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0}
+#quick-start{position:absolute;z-index:2;bottom:3%;left:15%;width:70%;font-size:4cqw;font-weight:750} button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:#5c47c8;color:white;padding:.55em .8em}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
-<button class="gear" id="settings" title="Painel do operador" aria-label="Painel do operador">⚙</button>
+
 <main>
-<header><div class="brand">DUELO DO CHAT</div><div class="meta" id="round">Quiz ao vivo</div></header>
+<header><div class="brand">DESAFIO DE 20 SEGUNDOS</div><div class="meta" id="round">Perguntas e respostas</div></header>
 <section><div class="timer" id="timer">00:25</div><div class="track"><div id="timebar"></div></div></section>
 <section>
 <h1 id="question"></h1>
 <div id="choices"></div>
-<p class="prompt" id="prompt">Digite A, B ou C no chat</p>
+<p class="prompt" id="prompt">Qual você escolheria?</p>
 <p class="reason" id="reason"></p>
 </section>
 <footer class="score" id="score"></footer>
 </main>
-<button id="quick-start" type="button">Iniciar partida</button>
-<div id="thanks" role="status" hidden>Valeu pelo presente! 💜</div>
+<button id="quick-start" type="button">Começar</button>
+
 </div>
-<dialog id="panel">
-<strong>Painel do operador</strong>
-<p id="status" role="status">TikFinity desconectado</p>
-<div class="controls"><button id="connect">Conectar TikFinity</button><button id="start">Iniciar partida</button><button id="pause">Pausar</button><button id="full">Tela cheia</button><button id="close">Fechar</button></div>
-<p>Teste local ou registre um voto manual por clique. A, B e C também funcionam pelo teclado quando o painel está fechado.</p>
-<div class="controls"><button data-vote="0">A</button><button data-vote="1">B</button><button data-vote="2">C</button><button id="testGift">Testar agradecimento</button></div>
-<p id="stats"></p>
-</dialog>
+
 <script>
 'use strict';
 const questions = [
@@ -74,192 +60,62 @@ const questions = [
   ['Qual destas frutas cresce em uma planta rasteira?', ['Melancia', 'Manga', 'Maçã'], 0, 'A melancia cresce em ramas que se espalham pelo chão.'],
   ['Qual é a capital do Canadá?', ['Toronto', 'Montreal', 'Ottawa'], 2, 'Ottawa é a capital federal e fica na província de Ontário.']
 ];
+
+questions.push(...[["Qual cidade é conhecida como a capital do frevo?",["Recife","Belém","Curitiba"],0,"O frevo surgiu em Pernambuco e é símbolo do Carnaval do Recife."],["Qual é o maior órgão do corpo humano?",["Fígado","Pele","Pulmão"],1,"A pele recobre e protege o corpo inteiro."],["Em qual país ficam as pirâmides de Gizé?",["México","Grécia","Egito"],2,"As pirâmides ficam perto do Cairo, no Egito."],["Qual é a metade de 2 mais 2, nesta expressão: 2 ÷ 2 + 2?",["2","4","3"],2,"Resolva a divisão primeiro: 1 + 2 = 3."],["Que animal é conhecido por construir represas?",["Castor","Lontra","Capivara"],0,"Castores usam galhos e lama para construir represas."],["Qual metal é líquido a 25 °C?",["Cobre","Mercúrio","Alumínio"],1,"O ponto de fusão do mercúrio é cerca de −39 °C."],["Qual destes países fica na África?",["Uruguai","Laos","Marrocos"],2,"Marrocos fica no extremo noroeste da África."],["Quantos lados tem um decágono?",["8","10","12"],1,"O prefixo deca indica dez."],["Qual rio passa pela cidade de Londres?",["Tâmisa","Sena","Danúbio"],0,"O Tâmisa atravessa Londres antes de chegar ao Mar do Norte."],["Qual destes animais bota ovos?",["Morcego","Baleia-azul","Ornitorrinco"],2,"O ornitorrinco é um mamífero que se reproduz por ovos."],["Que cor aparece no centro da bandeira do Brasil?",["Vermelho","Azul","Preto"],1,"O círculo azul fica dentro do losango amarelo."],["Qual é o menor número primo?",["1","2","3"],1,"O número 2 tem exatamente dois divisores positivos."]]);
 const get = id => document.getElementById(id);
 const letters = ['A', 'B', 'C'];
-const voteSeconds = 25;
-const revealSeconds = 8;
-const totals = [0, 0, 0];
-const voters = new Set();
-const sessionVoters = new Set();
 let round = 0;
-let score = 0;
-let votes = 0;
-let gifts = 0;
 let phase = 'ready';
 let deadline = 0;
-let pausedAt = null;
-let socket;
-let thankTimer;
-let lastThanks = -Infinity;
 
 function render() {
   const [question, choices, answer, reason] = questions[round];
-  const revealed = phase === 'reveal' || phase === 'end';
-  const done = phase === 'end';
-  get('quick-start').hidden = phase !== 'ready' && !done;
-  get('quick-start').textContent = done ? 'Jogar de novo' : 'Iniciar partida';
-  const total = totals.reduce((sum, value) => sum + value, 0);
-  get('round').textContent = done ? 'Partida encerrada' : 'Rodada ' + (round + 1) + ' / ' + questions.length;
-  get('question').textContent = done ? 'O chat acertou ' + score + ' de ' + questions.length : question;
-  get('choices').replaceChildren();
-  if (!done) choices.forEach((label, index) => {
+  const revealed = phase === 'reveal';
+  get('round').textContent = 'Pergunta ' + (round + 1) + ' de ' + questions.length;
+  get('question').textContent = question;
+  get('choices').replaceChildren(...choices.map((label, index) => {
     const row = document.createElement('div');
-    const fill = document.createElement('span');
     const letter = document.createElement('span');
-    const percent = document.createElement('span');
-    const share = total ? Math.round(totals[index] * 100 / total) : 0;
     row.className = 'choice' + (revealed && index === answer ? ' correct' : '');
-    fill.className = 'fill';
-    fill.style.width = share + '%';
     letter.className = 'letter';
     letter.textContent = letters[index];
-    percent.className = 'percent';
-    percent.textContent = share + '%';
-    row.append(fill, letter, document.createTextNode(label), percent);
-    get('choices').append(row);
-  });
-  get('prompt').textContent = done ? 'Valeu por jogar!' : revealed ? 'Resposta certa · ' + letters[answer] : phase === 'ready' ? 'A partida vai começar' : 'Digite A, B ou C no chat';
-  get('reason').textContent = done ? votes + ' votos na partida' : revealed ? reason : '';
-  get('score').textContent = score + ' acertos do chat' + (done ? '' : '  ·  ' + total + ' votos na rodada');
-  get('stats').textContent = votes + ' votos registrados · ' + sessionVoters.size + ' perfis únicos no chat · ' + gifts + ' eventos de presente';
+    row.append(letter, document.createTextNode(label));
+    return row;
+  }));
+  get('prompt').textContent = revealed ? 'Resposta · ' + letters[answer] : 'Qual você escolheria?';
+  get('reason').textContent = revealed ? reason : '';
+  get('score').textContent = revealed ? 'Próxima pergunta em instantes' : 'A resposta aparece quando o tempo acabar';
+  get('quick-start').hidden = phase !== 'ready';
 }
 
-function begin(target, seconds) {
-  phase = target;
+function begin(next, seconds) {
+  phase = next;
   deadline = performance.now() + seconds * 1000;
   render();
-  tick();
-}
-
-function start() {
-  round = 0;
-  score = 0;
-  votes = 0;
-  gifts = 0;
-  sessionVoters.clear();
-  pausedAt = null;
-  get('pause').textContent = 'Pausar';
-  newRound();
-}
-
-function newRound() {
-  totals.fill(0);
-  voters.clear();
-  begin('vote', voteSeconds);
 }
 
 function tick() {
-  const remaining = Math.max(0, deadline - (pausedAt ?? performance.now()));
-  const duration = phase === 'reveal' ? revealSeconds : voteSeconds;
-  const seconds = phase === 'ready' ? voteSeconds : Math.ceil(remaining / 1000);
-  get('timer').textContent = pausedAt !== null ? 'Pausa' : '00:' + String(seconds).padStart(2, '0');
-  get('timebar').style.width = (phase === 'ready' ? 100 : remaining / (duration * 10)) + '%';
-  if (remaining || pausedAt !== null) return;
-  if (phase === 'vote') {
-    const answer = questions[round][2];
-    if (totals[answer] > 0 && totals.every((value, index) => index === answer || value < totals[answer])) score++;
-    begin('reveal', revealSeconds);
-  } else if (phase === 'reveal') {
-    if (round + 1 < questions.length) {
-      round++;
-      newRound();
+  const remaining = phase === 'ready' ? 20000 : Math.max(0, deadline - performance.now());
+  if (remaining === 0) {
+    if (phase === 'question') {
+      begin('reveal', 8);
     } else {
-      phase = 'end';
-      render();
+      round = (round + 1) % questions.length;
+      begin('question', 20);
     }
+    return;
   }
+  get('timer').textContent = '00:' + String(Math.ceil(remaining / 1000)).padStart(2, '0');
+  get('timebar').style.width = remaining / (phase === 'reveal' ? 80 : 200) + '%';
 }
 
-function vote(index, user) {
-  if (phase !== 'vote' || pausedAt !== null || performance.now() >= deadline || voters.has(user)) return;
-  if (user) {
-    voters.add(user);
-    sessionVoters.add(user);
-  }
-  totals[index]++;
-  votes++;
-  render();
-}
-
-function thanks() {
-  const now = performance.now();
-  if (now - lastThanks < 2500) return;
-  lastThanks = now;
-  clearTimeout(thankTimer);
-  get('thanks').hidden = false;
-  thankTimer = setTimeout(() => { get('thanks').hidden = true; }, 2500);
-}
-
-function receive(message) {
-  let payload;
-  try { payload = JSON.parse(message.data); } catch { return; }
-  if (!payload?.data) return;
-  const {event, data} = payload;
-  if (event === 'chat') {
-    const answer = typeof data.comment === 'string' ? data.comment.trim().toUpperCase() : '';
-    const index = letters.indexOf(answer);
-    const user = data.userId ?? data.user?.userId ?? data.uniqueId ?? data.user?.uniqueId;
-    if (index >= 0 && user) vote(index, String(user));
-  }
-  if (event === 'gift') {
-    if (data.giftType === 1 && data.repeatEnd === false) return;
-    gifts++;
-    render();
-    thanks();
-  }
-}
-
-get('connect').onclick = () => {
-  if (socket && socket.readyState < WebSocket.CLOSING) return;
-  get('status').textContent = 'Conectando ao TikFinity…';
-  const connection = new WebSocket('ws://localhost:21213/');
-  socket = connection;
-  connection.onopen = () => { get('status').textContent = 'TikFinity local conectado. Confira o vínculo com sua LIVE no aplicativo.'; };
-  connection.onclose = () => {
-    if (socket === connection) get('status').textContent = 'TikFinity desconectado. Confira o aplicativo e tente conectar de novo.';
-  };
-  connection.onmessage = receive;
+get('quick-start').onclick = () => {
+  begin('question', 20);
+  document.documentElement.requestFullscreen?.().catch(() => {});
 };
-get('quick-start').onclick = start;
-get('start').onclick = () => {
-  if ((phase === 'vote' || phase === 'reveal') && !confirm('Reiniciar a partida e zerar os contadores?')) return;
-  start();
-  get('panel').close();
-};
-get('pause').onclick = () => {
-  if (phase !== 'vote' && phase !== 'reveal') return;
-  if (pausedAt === null) {
-    pausedAt = performance.now();
-  } else {
-    deadline += performance.now() - pausedAt;
-    pausedAt = null;
-  }
-  get('pause').textContent = pausedAt === null ? 'Pausar' : 'Continuar';
-  tick();
-};
-get('settings').onclick = () => get('panel').showModal();
-get('close').onclick = () => get('panel').close();
-get('full').onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-    get('panel').close();
-  } catch {
-    get('status').textContent = 'Use F11 no navegador para abrir em tela cheia.';
-  }
-};
-get('testGift').onclick = () => { get('panel').close(); thanks(); };
-document.querySelectorAll('[data-vote]').forEach(button => {
-  button.onclick = () => vote(Number(button.dataset.vote));
-});
-document.addEventListener('keydown', event => {
-  if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || get('panel').open) return;
-  const index = letters.indexOf(event.key.toUpperCase());
-  if (index >= 0) vote(index);
-});
 render();
 tick();
-setInterval(tick, 150);
+setInterval(tick, 100);
 </script>
 </body>
 </html>
