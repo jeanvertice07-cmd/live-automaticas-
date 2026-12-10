@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desafio de 20 segundos</title>
+<title>Quiz narrado</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#eef0f6;color:#16172e;font-family:system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center}
@@ -23,14 +23,14 @@ h1{font-size:8.5cqw;line-height:1.06;letter-spacing:-.045em;margin:2cqw 0 4cqw}
 .prompt{font-size:4.6cqw;font-weight:760;margin:1.5cqw 0}
 .reason{font-size:3.8cqw;color:#4d496b;min-height:9cqw;margin:1.5cqw 0}
 .score{font-size:3.8cqw;color:#4f3ab6;font-weight:780}
-#quick-start{position:absolute;z-index:2;bottom:3%;left:15%;width:70%;font-size:4cqw;font-weight:750} button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:#5c47c8;color:white;padding:.55em .8em}
+#setup{position:absolute;z-index:2;bottom:0;left:0;width:100%;background:#fafaff;padding:3cqw 7cqw;font-size:3.6cqw;box-shadow:0 -8px 22px #2625421a} #setup[hidden]{display:none} #voice{width:100%;margin:1cqw 0 2cqw;font:inherit;padding:1cqw} .voice-actions{display:flex;gap:2cqw} #voice-status:empty{display:none} button:disabled{opacity:.5;cursor:default} button{font:inherit;cursor:pointer;border:0;border-radius:8px;background:#5c47c8;color:white;padding:.55em .8em}
 </style>
 </head>
 <body>
 <div class="stage" id="stage">
 
 <main>
-<header><div class="brand">DESAFIO DE 20 SEGUNDOS</div><div class="meta" id="round">Perguntas e respostas</div></header>
+<header><div class="brand">QUIZ NARRADO</div><div class="meta" id="round">Perguntas e respostas</div></header>
 <section><div class="timer" id="timer">00:25</div><div class="track"><div id="timebar"></div></div></section>
 <section>
 <h1 id="question"></h1>
@@ -40,37 +40,1064 @@ h1{font-size:8.5cqw;line-height:1.06;letter-spacing:-.045em;margin:2cqw 0 4cqw}
 </section>
 <footer class="score" id="score"></footer>
 </main>
-<button id="quick-start" type="button">Começar</button>
+<div id="setup"><label for="voice">Voz em português</label><select id="voice"></select><div class="voice-actions"><button id="voice-test" type="button">Testar voz</button><button id="quick-start" type="button">Começar</button></div><p id="voice-status" role="status"></p></div>
 
 </div>
 
 <script>
 'use strict';
 const questions = [
-  ['Qual destes animais é um mamífero?', ['Tubarão', 'Golfinho', 'Polvo'], 1, 'Golfinhos respiram pelos pulmões e amamentam seus filhotes.'],
-  ['Em qual estado fica a Chapada dos Veadeiros?', ['Goiás', 'Bahia', 'Mato Grosso'], 0, 'O parque fica no nordeste de Goiás.'],
-  ['Qual planeta tem o dia mais curto?', ['Terra', 'Marte', 'Júpiter'], 2, 'Júpiter dá uma volta em torno do próprio eixo em cerca de 10 horas.'],
-  ['Qual destes alimentos é feito com grão-de-bico?', ['Homus', 'Polenta', 'Guacamole'], 0, 'O grão-de-bico é a base da receita clássica de homus.'],
-  ['Quantos minutos tem dois dias inteiros?', ['1.440', '2.880', '3.600'], 1, '2 × 24 × 60 = 2.880.'],
-  ['Qual destes bichos tem oito pernas?', ['Formiga', 'Louva-a-deus', 'Escorpião'], 2, 'Escorpiões são aracnídeos e têm quatro pares de pernas.'],
-  ['Qual é o maior oceano do planeta?', ['Atlântico', 'Índico', 'Pacífico'], 2, 'O Pacífico é maior que toda a área de terra firme somada.'],
-  ['De qual país veio o origami tradicional?', ['Japão', 'Egito', 'México'], 0, 'Origami é o nome japonês associado à tradição de dobrar papel.'],
-  ['Qual gás é mais abundante no ar da Terra?', ['Oxigênio', 'Nitrogênio', 'Gás carbônico'], 1, 'O nitrogênio compõe cerca de 78% da atmosfera.'],
-  ['Qual instrumento costuma ter 88 teclas?', ['Acordeão', 'Piano', 'Cravo'], 1, 'O piano moderno padrão tem 52 teclas brancas e 36 pretas.'],
-  ['Qual destas frutas cresce em uma planta rasteira?', ['Melancia', 'Manga', 'Maçã'], 0, 'A melancia cresce em ramas que se espalham pelo chão.'],
-  ['Qual é a capital do Canadá?', ['Toronto', 'Montreal', 'Ottawa'], 2, 'Ottawa é a capital federal e fica na província de Ontário.']
+ [
+  "Qual destes animais é um mamífero?",
+  [
+   "Tubarão",
+   "Golfinho",
+   "Polvo"
+  ],
+  1,
+  "Golfinhos respiram pelos pulmões e amamentam seus filhotes."
+ ],
+ [
+  "Em qual estado fica a Chapada dos Veadeiros?",
+  [
+   "Goiás",
+   "Bahia",
+   "Mato Grosso"
+  ],
+  0,
+  "O parque fica no nordeste de Goiás."
+ ],
+ [
+  "Qual planeta tem o dia mais curto?",
+  [
+   "Terra",
+   "Marte",
+   "Júpiter"
+  ],
+  2,
+  "Júpiter dá uma volta em torno do próprio eixo em cerca de 10 horas."
+ ],
+ [
+  "Qual destes alimentos é feito com grão-de-bico?",
+  [
+   "Homus",
+   "Polenta",
+   "Guacamole"
+  ],
+  0,
+  "O grão-de-bico é a base da receita clássica de homus."
+ ],
+ [
+  "Quantos minutos tem dois dias inteiros?",
+  [
+   "1.440",
+   "2.880",
+   "3.600"
+  ],
+  1,
+  "2 × 24 × 60 = 2.880."
+ ],
+ [
+  "Qual destes bichos tem oito pernas?",
+  [
+   "Formiga",
+   "Louva-a-deus",
+   "Escorpião"
+  ],
+  2,
+  "Escorpiões são aracnídeos e têm quatro pares de pernas."
+ ],
+ [
+  "Qual é o maior oceano do planeta?",
+  [
+   "Atlântico",
+   "Índico",
+   "Pacífico"
+  ],
+  2,
+  "O Pacífico é maior que toda a área de terra firme somada."
+ ],
+ [
+  "De qual país veio o origami tradicional?",
+  [
+   "Japão",
+   "Egito",
+   "México"
+  ],
+  0,
+  "Origami é o nome japonês associado à tradição de dobrar papel."
+ ],
+ [
+  "Qual gás é mais abundante no ar da Terra?",
+  [
+   "Oxigênio",
+   "Nitrogênio",
+   "Gás carbônico"
+  ],
+  1,
+  "O nitrogênio compõe cerca de 78% da atmosfera."
+ ],
+ [
+  "Qual instrumento costuma ter 88 teclas?",
+  [
+   "Acordeão",
+   "Piano",
+   "Cravo"
+  ],
+  1,
+  "O piano moderno padrão tem 52 teclas brancas e 36 pretas."
+ ],
+ [
+  "Qual destas frutas cresce em uma planta rasteira?",
+  [
+   "Melancia",
+   "Manga",
+   "Maçã"
+  ],
+  0,
+  "A melancia cresce em ramas que se espalham pelo chão."
+ ],
+ [
+  "Qual é a capital do Canadá?",
+  [
+   "Toronto",
+   "Montreal",
+   "Ottawa"
+  ],
+  2,
+  "Ottawa é a capital federal e fica na província de Ontário."
+ ],
+ [
+  "Qual cidade é conhecida como a capital do frevo?",
+  [
+   "Recife",
+   "Belém",
+   "Curitiba"
+  ],
+  0,
+  "O frevo surgiu em Pernambuco e é símbolo do Carnaval do Recife."
+ ],
+ [
+  "Qual é o maior órgão do corpo humano?",
+  [
+   "Fígado",
+   "Pele",
+   "Pulmão"
+  ],
+  1,
+  "A pele recobre e protege o corpo inteiro."
+ ],
+ [
+  "Em qual país ficam as pirâmides de Gizé?",
+  [
+   "México",
+   "Grécia",
+   "Egito"
+  ],
+  2,
+  "As pirâmides ficam perto do Cairo, no Egito."
+ ],
+ [
+  "Quanto é 2 dividido por 2, mais 2?",
+  [
+   "2",
+   "4",
+   "3"
+  ],
+  2,
+  "Resolva a divisão primeiro: 1 + 2 = 3."
+ ],
+ [
+  "Que animal é conhecido por construir represas?",
+  [
+   "Castor",
+   "Lontra",
+   "Capivara"
+  ],
+  0,
+  "Castores usam galhos e lama para construir represas."
+ ],
+ [
+  "Qual metal é líquido a 25 °C?",
+  [
+   "Cobre",
+   "Mercúrio",
+   "Alumínio"
+  ],
+  1,
+  "O ponto de fusão do mercúrio é cerca de −39 °C."
+ ],
+ [
+  "Qual destes países fica na África?",
+  [
+   "Uruguai",
+   "Laos",
+   "Marrocos"
+  ],
+  2,
+  "Marrocos fica no extremo noroeste da África."
+ ],
+ [
+  "Quantos lados tem um decágono?",
+  [
+   "8",
+   "10",
+   "12"
+  ],
+  1,
+  "O prefixo deca indica dez."
+ ],
+ [
+  "Qual rio passa pela cidade de Londres?",
+  [
+   "Tâmisa",
+   "Sena",
+   "Danúbio"
+  ],
+  0,
+  "O Tâmisa atravessa Londres antes de chegar ao Mar do Norte."
+ ],
+ [
+  "Qual destes animais bota ovos?",
+  [
+   "Morcego",
+   "Baleia-azul",
+   "Ornitorrinco"
+  ],
+  2,
+  "O ornitorrinco é um mamífero que se reproduz por ovos."
+ ],
+ [
+  "Que cor aparece no centro da bandeira do Brasil?",
+  [
+   "Vermelho",
+   "Azul",
+   "Preto"
+  ],
+  1,
+  "O círculo azul fica dentro do losango amarelo."
+ ],
+ [
+  "Qual é o menor número primo?",
+  [
+   "1",
+   "2",
+   "3"
+  ],
+  1,
+  "O número 2 tem exatamente dois divisores positivos."
+ ],
+ [
+  "Qual é o maior planeta do Sistema Solar?",
+  [
+   "Saturno",
+   "Júpiter",
+   "Netuno"
+  ],
+  1,
+  "Júpiter é o maior planeta do Sistema Solar."
+ ],
+ [
+  "Qual é o menor planeta do Sistema Solar?",
+  [
+   "Mercúrio",
+   "Marte",
+   "Vênus"
+  ],
+  0,
+  "Mercúrio também é o mais próximo do Sol."
+ ],
+ [
+  "Em qual planeta fica o Monte Olimpo?",
+  [
+   "Vênus",
+   "Marte",
+   "Júpiter"
+  ],
+  1,
+  "O Monte Olimpo é um enorme vulcão marciano."
+ ],
+ [
+  "Qual planeta é conhecido como planeta vermelho?",
+  [
+   "Marte",
+   "Mercúrio",
+   "Saturno"
+  ],
+  0,
+  "O ferro oxidado dá à superfície de Marte sua cor avermelhada."
+ ],
+ [
+  "Em qual galáxia fica o Sistema Solar?",
+  [
+   "Andrômeda",
+   "Via Láctea",
+   "Triângulo"
+  ],
+  1,
+  "O Sistema Solar fica na Via Láctea."
+ ],
+ [
+  "Qual astro ilumina a Terra durante o dia?",
+  [
+   "Lua",
+   "Vênus",
+   "Sol"
+  ],
+  2,
+  "O Sol é a estrela do nosso Sistema Solar."
+ ],
+ [
+  "O que causa as fases da Lua?",
+  [
+   "A mudança de posição relativa entre Sol, Terra e Lua",
+   "A sombra da Terra todas as noites",
+   "As nuvens"
+  ],
+  0,
+  "Vemos diferentes porções da parte iluminada da Lua."
+ ],
+ [
+  "Qual aparelho ajuda a observar galáxias distantes?",
+  [
+   "Microscópio",
+   "Telescópio",
+   "Barômetro"
+  ],
+  1,
+  "Os telescópios captam sinais de objetos distantes."
+ ],
+ [
+  "Qual figura tem três lados?",
+  [
+   "Triângulo",
+   "Quadrado",
+   "Pentágono"
+  ],
+  0,
+  "O triângulo tem três lados."
+ ],
+ [
+  "Quanto é sete vezes oito?",
+  [
+   "54",
+   "56",
+   "64"
+  ],
+  1,
+  "Sete grupos de oito somam 56."
+ ],
+ [
+  "Quantos centímetros há em um metro?",
+  [
+   "10",
+   "1.000",
+   "100"
+  ],
+  2,
+  "Um metro equivale a cem centímetros."
+ ],
+ [
+  "Quantos segundos há em dois minutos?",
+  [
+   "120",
+   "60",
+   "200"
+  ],
+  0,
+  "São dois grupos de sessenta segundos."
+ ],
+ [
+  "Quanto é 25 por cento de 80?",
+  [
+   "15",
+   "20",
+   "25"
+  ],
+  1,
+  "Um quarto de oitenta é vinte."
+ ],
+ [
+  "Qual é o dobro de 47?",
+  [
+   "84",
+   "96",
+   "94"
+  ],
+  2,
+  "Quarenta dobrado dá oitenta, e sete dobrado dá quatorze."
+ ],
+ [
+  "Qual é a raiz quadrada de 81?",
+  [
+   "9",
+   "8",
+   "7"
+  ],
+  0,
+  "Nove vezes nove dá oitenta e um."
+ ],
+ [
+  "Qual número completa a sequência 3, 6, 12, 24?",
+  [
+   "30",
+   "36",
+   "48"
+  ],
+  2,
+  "Cada termo é o dobro do anterior."
+ ],
+ [
+  "Quanto é oito ao quadrado?",
+  [
+   "16",
+   "64",
+   "80"
+  ],
+  1,
+  "Oito ao quadrado é oito vezes oito."
+ ],
+ [
+  "Quantas faces tem um cubo?",
+  [
+   "4",
+   "8",
+   "6"
+  ],
+  2,
+  "Um cubo tem seis faces quadradas."
+ ],
+ [
+  "Qual número é divisível por 3?",
+  [
+   "25",
+   "27",
+   "29"
+  ],
+  1,
+  "Vinte e sete é três vezes nove."
+ ],
+ [
+  "Quanto é 3 mais 4 vezes 2?",
+  [
+   "11",
+   "14",
+   "24"
+  ],
+  0,
+  "Multiplique quatro por dois antes de somar três."
+ ],
+ [
+  "Qual é a capital de Goiás?",
+  [
+   "Anápolis",
+   "Goiânia",
+   "Rio Verde"
+  ],
+  1,
+  "Goiânia é a capital do estado de Goiás."
+ ],
+ [
+  "Qual é a capital do Paraná?",
+  [
+   "Londrina",
+   "Maringá",
+   "Curitiba"
+  ],
+  2,
+  "Curitiba é a capital do Paraná."
+ ],
+ [
+  "Qual é a capital do Amazonas?",
+  [
+   "Manaus",
+   "Belém",
+   "Rio Branco"
+  ],
+  0,
+  "Manaus fica às margens do rio Negro."
+ ],
+ [
+  "Em que estado fica a cidade de Salvador?",
+  [
+   "Pernambuco",
+   "Bahia",
+   "Sergipe"
+  ],
+  1,
+  "Salvador é a capital da Bahia."
+ ],
+ [
+  "Onde fica o Parque Nacional dos Lençóis Maranhenses?",
+  [
+   "Piauí",
+   "Ceará",
+   "Maranhão"
+  ],
+  2,
+  "Os Lençóis Maranhenses ficam no Maranhão."
+ ],
+ [
+  "Foz do Iguaçu fica em qual estado brasileiro?",
+  [
+   "Paraná",
+   "São Paulo",
+   "Santa Catarina"
+  ],
+  0,
+  "A cidade de Foz do Iguaçu fica no oeste do Paraná."
+ ],
+ [
+  "Que oceano banha o litoral do Brasil?",
+  [
+   "Pacífico",
+   "Índico",
+   "Atlântico"
+  ],
+  2,
+  "Todo o litoral brasileiro está voltado para o Atlântico."
+ ],
+ [
+  "Qual é a capital do Chile?",
+  [
+   "Santiago",
+   "Lima",
+   "Assunção"
+  ],
+  0,
+  "Santiago é a capital chilena."
+ ],
+ [
+  "Qual é a capital da Argentina?",
+  [
+   "Montevidéu",
+   "Buenos Aires",
+   "Córdoba"
+  ],
+  1,
+  "Buenos Aires é a capital argentina."
+ ],
+ [
+  "Em qual país fica a cidade de Quioto?",
+  [
+   "China",
+   "Coreia do Sul",
+   "Japão"
+  ],
+  2,
+  "Quioto fica no Japão."
+ ],
+ [
+  "Em qual país fica a cidade de Porto?",
+  [
+   "Espanha",
+   "Portugal",
+   "Itália"
+  ],
+  1,
+  "Porto fica no norte de Portugal."
+ ],
+ [
+  "Em que continente fica o deserto do Saara?",
+  [
+   "África",
+   "Ásia",
+   "Europa"
+  ],
+  0,
+  "O Saara ocupa uma ampla faixa do norte da África."
+ ],
+ [
+  "Em que continente ficam os Andes?",
+  [
+   "Ásia",
+   "América do Sul",
+   "África"
+  ],
+  1,
+  "Os Andes acompanham o oeste da América do Sul."
+ ],
+ [
+  "Qual país tem a cidade de Lisboa como capital?",
+  [
+   "Portugal",
+   "Espanha",
+   "França"
+  ],
+  0,
+  "Lisboa é a capital portuguesa."
+ ],
+ [
+  "Que idioma se fala oficialmente no Brasil?",
+  [
+   "Espanhol",
+   "Inglês",
+   "Português"
+  ],
+  2,
+  "O português é o idioma oficial do Brasil."
+ ],
+ [
+  "Que animal tem o pescoço mais comprido entre os mamíferos atuais?",
+  [
+   "Zebra",
+   "Girafa",
+   "Elefante"
+  ],
+  1,
+  "A girafa é o mamífero terrestre mais alto."
+ ],
+ [
+  "Qual animal é um réptil?",
+  [
+   "Jacaré",
+   "Sapo",
+   "Golfinho"
+  ],
+  0,
+  "Jacarés são répteis crocodilianos."
+ ],
+ [
+  "Qual destes animais é uma ave?",
+  [
+   "Pinguim",
+   "Morcego",
+   "Borboleta"
+  ],
+  0,
+  "Pinguins são aves adaptadas para nadar."
+ ],
+ [
+  "Qual destes animais é um anfíbio?",
+  [
+   "Tartaruga",
+   "Rã",
+   "Sardinha"
+  ],
+  1,
+  "Rãs são anfíbios."
+ ],
+ [
+  "Qual animal usa a ecolocalização em muitas de suas espécies?",
+  [
+   "Morcego",
+   "Panda",
+   "Cavalo"
+  ],
+  0,
+  "Muitos morcegos usam o eco de sons para se orientar."
+ ],
+ [
+  "Quantas pernas tem uma formiga adulta?",
+  [
+   "4",
+   "8",
+   "6"
+  ],
+  2,
+  "Insetos adultos têm seis pernas."
+ ],
+ [
+  "Qual destes animais é um crustáceo?",
+  [
+   "Caranguejo",
+   "Estrela-do-mar",
+   "Água-viva"
+  ],
+  0,
+  "Caranguejos pertencem ao grupo dos crustáceos."
+ ],
+ [
+  "Qual animal marinho tem três corações?",
+  [
+   "Cavalo-marinho",
+   "Polvo",
+   "Atum"
+  ],
+  1,
+  "Dois bombeiam sangue para as brânquias e um para o resto do corpo."
+ ],
+ [
+  "Que animal passa por uma fase de lagarta?",
+  [
+   "Joaninha",
+   "Aranha",
+   "Borboleta"
+  ],
+  2,
+  "A lagarta é a fase larval das borboletas."
+ ],
+ [
+  "Qual animal é famoso por carregar os filhotes numa bolsa?",
+  [
+   "Canguru",
+   "Lobo",
+   "Gorila"
+  ],
+  0,
+  "O canguru cuida dos filhotes em uma bolsa chamada marsúpio."
+ ],
+ [
+  "Qual destes animais costuma ter listras pretas e brancas?",
+  [
+   "Leão",
+   "Hipopótamo",
+   "Zebra"
+  ],
+  2,
+  "As listras são uma característica das zebras."
+ ],
+ [
+  "Qual animal usa uma tromba?",
+  [
+   "Rinoceronte",
+   "Elefante",
+   "Anta"
+  ],
+  1,
+  "A tromba do elefante é formada pelo nariz e pelo lábio superior."
+ ],
+ [
+  "O que uma planta absorve principalmente pelas raízes?",
+  [
+   "Luz",
+   "Água e sais minerais",
+   "Pólen"
+  ],
+  1,
+  "As raízes absorvem água e sais minerais do solo."
+ ],
+ [
+  "O que o gelo vira quando derrete?",
+  [
+   "Vapor",
+   "Sal",
+   "Água líquida"
+  ],
+  2,
+  "O gelo é água no estado sólido."
+ ],
+ [
+  "Qual gás é liberado na fotossíntese das plantas?",
+  [
+   "Oxigênio",
+   "Hélio",
+   "Hidrogênio"
+  ],
+  0,
+  "A fotossíntese libera oxigênio."
+ ],
+ [
+  "Que órgão bombeia o sangue?",
+  [
+   "Pulmão",
+   "Coração",
+   "Estômago"
+  ],
+  1,
+  "O coração impulsiona o sangue pela circulação."
+ ],
+ [
+  "Qual elemento químico tem símbolo Fe?",
+  [
+   "Flúor",
+   "Fósforo",
+   "Ferro"
+  ],
+  2,
+  "Fe vem do latim ferrum."
+ ],
+ [
+  "Qual elemento químico tem símbolo Au?",
+  [
+   "Ouro",
+   "Prata",
+   "Alumínio"
+  ],
+  0,
+  "Au vem do latim aurum."
+ ],
+ [
+  "Qual sentido está associado ao olfato?",
+  [
+   "Audição",
+   "Paladar",
+   "Cheiro"
+  ],
+  2,
+  "Usamos o olfato para perceber odores."
+ ],
+ [
+  "Qual instrumento mede a temperatura?",
+  [
+   "Barômetro",
+   "Termômetro",
+   "Bússola"
+  ],
+  1,
+  "O termômetro mede a temperatura."
+ ],
+ [
+  "Qual instrumento indica o norte magnético?",
+  [
+   "Bússola",
+   "Cronômetro",
+   "Régua"
+  ],
+  0,
+  "A agulha de uma bússola se alinha ao campo magnético da Terra."
+ ],
+ [
+  "Qual é a fórmula química da água?",
+  [
+   "CO₂",
+   "H₂O",
+   "O₂"
+  ],
+  1,
+  "Cada molécula tem dois átomos de hidrogênio e um de oxigênio."
+ ],
+ [
+  "Que força mantém a Lua em órbita da Terra?",
+  [
+   "Atrito",
+   "Magnetismo",
+   "Gravidade"
+  ],
+  2,
+  "A gravidade atrai a Lua e mantém sua órbita."
+ ],
+ [
+  "Qual destes alimentos é a base do guacamole?",
+  [
+   "Abacate",
+   "Batata",
+   "Banana"
+  ],
+  0,
+  "Guacamole é feito com abacate amassado."
+ ],
+ [
+  "De qual grão vem a canjica branca tradicional?",
+  [
+   "Arroz",
+   "Trigo",
+   "Milho"
+  ],
+  2,
+  "A canjica é feita com grãos de milho."
+ ],
+ [
+  "Qual é o ingrediente principal do beijinho de coco além do leite condensado?",
+  [
+   "Cacau",
+   "Coco ralado",
+   "Canela"
+  ],
+  1,
+  "O coco ralado dá sabor e textura ao beijinho."
+ ],
+ [
+  "De qual planta vem o cacau?",
+  [
+   "Cafeeiro",
+   "Cacaueiro",
+   "Cajueiro"
+  ],
+  1,
+  "As sementes do fruto do cacaueiro são usadas para produzir chocolate."
+ ],
+ [
+  "Qual fruta dá origem à uva-passa?",
+  [
+   "Uva",
+   "Ameixa",
+   "Pera"
+  ],
+  0,
+  "A uva-passa é uma uva desidratada."
+ ],
+ [
+  "Qual destes pratos costuma levar folhas de repolho fermentadas?",
+  [
+   "Hummus",
+   "Cuscuz",
+   "Chucrute"
+  ],
+  2,
+  "Chucrute é repolho fermentado."
+ ],
+ [
+  "Qual destes é um instrumento de sopro?",
+  [
+   "Trompete",
+   "Violino",
+   "Pandeiro"
+  ],
+  0,
+  "O trompete é tocado soprando no bocal."
+ ],
+ [
+  "Quantas cordas tem um violino padrão?",
+  [
+   "3",
+   "4",
+   "6"
+  ],
+  1,
+  "O violino tem quatro cordas."
+ ],
+ [
+  "Qual destes instrumentos é de percussão?",
+  [
+   "Flauta",
+   "Clarinete",
+   "Tambor"
+  ],
+  2,
+  "O som do tambor vem da vibração da pele."
+ ],
+ [
+  "Qual tecla costuma apagar o caractere à esquerda do cursor?",
+  [
+   "Enter",
+   "Esc",
+   "Backspace"
+  ],
+  2,
+  "Backspace normalmente apaga o caractere anterior."
+ ],
+ [
+  "Qual atalho geralmente copia texto selecionado no Windows?",
+  [
+   "Ctrl mais V",
+   "Ctrl mais C",
+   "Ctrl mais Z"
+  ],
+  1,
+  "Control mais C copia o conteúdo selecionado."
+ ],
+ [
+  "Qual extensão costuma identificar uma imagem PNG?",
+  [
+   ".png",
+   ".mp3",
+   ".txt"
+  ],
+  0,
+  "PNG é um formato de imagem."
+ ],
+ [
+  "Qual língua deu origem ao português?",
+  [
+   "Grego",
+   "Latim",
+   "Árabe"
+  ],
+  1,
+  "O português se desenvolveu a partir do latim falado."
+ ],
+ [
+  "Qual é o plural de pão?",
+  [
+   "Pões",
+   "Pãos",
+   "Pães"
+  ],
+  2,
+  "O plural de pão é pães."
+ ],
+ [
+  "Qual palavra é sinônimo de rápido?",
+  [
+   "Veloz",
+   "Lento",
+   "Distante"
+  ],
+  0,
+  "Rápido e veloz indicam velocidade."
+ ],
+ [
+  "Quem escreveu O Pequeno Príncipe?",
+  [
+   "Júlio Verne",
+   "Antoine de Saint-Exupéry",
+   "Machado de Assis"
+  ],
+  1,
+  "O autor francês publicou a obra em 1943."
+ ],
+ [
+  "Qual peça do xadrez pode saltar sobre outras peças em um movimento comum?",
+  [
+   "Torre",
+   "Bispo",
+   "Cavalo"
+  ],
+  2,
+  "O cavalo se move em L e pode saltar outras peças."
+ ],
+ [
+  "Quantos pontos vale um lance livre no basquete?",
+  [
+   "1",
+   "2",
+   "3"
+  ],
+  0,
+  "Cada lance livre convertido vale um ponto."
+ ]
 ];
-
-questions.push(...[["Qual cidade é conhecida como a capital do frevo?",["Recife","Belém","Curitiba"],0,"O frevo surgiu em Pernambuco e é símbolo do Carnaval do Recife."],["Qual é o maior órgão do corpo humano?",["Fígado","Pele","Pulmão"],1,"A pele recobre e protege o corpo inteiro."],["Em qual país ficam as pirâmides de Gizé?",["México","Grécia","Egito"],2,"As pirâmides ficam perto do Cairo, no Egito."],["Qual é a metade de 2 mais 2, nesta expressão: 2 ÷ 2 + 2?",["2","4","3"],2,"Resolva a divisão primeiro: 1 + 2 = 3."],["Que animal é conhecido por construir represas?",["Castor","Lontra","Capivara"],0,"Castores usam galhos e lama para construir represas."],["Qual metal é líquido a 25 °C?",["Cobre","Mercúrio","Alumínio"],1,"O ponto de fusão do mercúrio é cerca de −39 °C."],["Qual destes países fica na África?",["Uruguai","Laos","Marrocos"],2,"Marrocos fica no extremo noroeste da África."],["Quantos lados tem um decágono?",["8","10","12"],1,"O prefixo deca indica dez."],["Qual rio passa pela cidade de Londres?",["Tâmisa","Sena","Danúbio"],0,"O Tâmisa atravessa Londres antes de chegar ao Mar do Norte."],["Qual destes animais bota ovos?",["Morcego","Baleia-azul","Ornitorrinco"],2,"O ornitorrinco é um mamífero que se reproduz por ovos."],["Que cor aparece no centro da bandeira do Brasil?",["Vermelho","Azul","Preto"],1,"O círculo azul fica dentro do losango amarelo."],["Qual é o menor número primo?",["1","2","3"],1,"O número 2 tem exatamente dois divisores positivos."]]);
 const get = id => document.getElementById(id);
 const letters = ['A', 'B', 'C'];
+const synth = window.speechSynthesis;
+const picker = get('voice');
+let selectedVoice;
 let round = 0;
-let phase = 'ready';
-let deadline = 0;
+let playing = false;
+let speechGeneration = 0;
 
-function render() {
+function loadVoices() {
+  if (!synth) {
+    get('voice-status').textContent = 'Narração indisponível neste navegador. Tente no Edge ou Chrome.';
+    get('voice-test').disabled = true;
+    get('quick-start').disabled = true;
+    return;
+  }
+  const selected = picker.value;
+  const voices = synth.getVoices().filter(voice => /^pt(?:[-_]|$)/i.test(voice.lang));
+  voices.sort((a, b) => Number(/pt[-_]br/i.test(b.lang)) - Number(/pt[-_]br/i.test(a.lang)));
+  picker.replaceChildren(...voices.map(voice => new Option(voice.name, voice.voiceURI)));
+  if (voices.some(voice => voice.voiceURI === selected)) picker.value = selected;
+  const available = voices.length > 0;
+  get('quick-start').disabled = !available;
+  get('voice-test').disabled = !available;
+  get('voice-status').textContent = available ? '' : 'Carregando vozes em português. Se nenhuma aparecer, confira as vozes do Windows.';
+}
+
+function speak(line, rate = 1, limit = 30000) {
+  return new Promise(resolve => {
+    const generation = ++speechGeneration;
+    const utterance = new SpeechSynthesisUtterance(line);
+    utterance.lang = selectedVoice.lang;
+    utterance.voice = selectedVoice;
+    utterance.rate = rate;
+    const finish = () => {
+      clearTimeout(timeout);
+      resolve();
+    };
+    const timeout = setTimeout(() => {
+      if (generation === speechGeneration) synth.cancel();
+      finish();
+    }, limit);
+    utterance.onend = finish;
+    utterance.onerror = finish;
+    synth.speak(utterance);
+  });
+}
+
+function render(revealed = false) {
   const [question, choices, answer, reason] = questions[round];
-  const revealed = phase === 'reveal';
   get('round').textContent = 'Pergunta ' + (round + 1) + ' de ' + questions.length;
   get('question').textContent = question;
   get('choices').replaceChildren(...choices.map((label, index) => {
@@ -82,40 +1109,75 @@ function render() {
     row.append(letter, document.createTextNode(label));
     return row;
   }));
-  get('prompt').textContent = revealed ? 'Resposta · ' + letters[answer] : 'Qual você escolheria?';
+  get('prompt').textContent = revealed ? 'Resposta · ' + letters[answer] : 'Responda A, B ou C no chat';
   get('reason').textContent = revealed ? reason : '';
-  get('score').textContent = revealed ? 'Próxima pergunta em instantes' : 'A resposta aparece quando o tempo acabar';
-  get('quick-start').hidden = phase !== 'ready';
+  get('score').textContent = revealed ? 'Acertou? Digita EU no chat.' : 'Qual é a sua resposta?';
 }
 
-function begin(next, seconds) {
-  phase = next;
-  deadline = performance.now() + seconds * 1000;
-  render();
-}
+const sleep = time => new Promise(resolve => setTimeout(resolve, time));
 
-function tick() {
-  const remaining = phase === 'ready' ? 20000 : Math.max(0, deadline - performance.now());
-  if (remaining === 0) {
-    if (phase === 'question') {
-      begin('reveal', 8);
-    } else {
-      round = (round + 1) % questions.length;
-      begin('question', 20);
-    }
-    return;
+async function countdown() {
+  const deadline = performance.now() + 10000;
+  for (let seconds = 10; seconds > 0; seconds--) {
+    get('timer').textContent = '00:' + String(seconds).padStart(2, '0');
+    get('timebar').style.width = seconds * 10 + '%';
+    if (seconds <= 5) void speak(String(seconds), 1.18, 900);
+    await sleep(Math.max(0, deadline - (seconds - 1) * 1000 - performance.now()));
   }
-  get('timer').textContent = '00:' + String(Math.ceil(remaining / 1000)).padStart(2, '0');
-  get('timebar').style.width = remaining / (phase === 'reveal' ? 80 : 200) + '%';
 }
 
-get('quick-start').onclick = () => {
-  begin('question', 20);
-  document.documentElement.requestFullscreen?.().catch(() => {});
+async function playRound() {
+  render();
+  get('timer').textContent = '00:10';
+  get('timebar').style.width = '100%';
+  const [question, choices, answer, reason] = questions[round];
+  const spokenChoices = choices.map((choice, index) => 'Letra ' + letters[index] + ': ' + choice + '.').join(' ');
+  const prompts = [
+    'Você tem dez segundos. Responde aqui no chat qual você acha que é.',
+    'Qual é o seu palpite? Digita a letra no chat. Valendo dez segundos!',
+    'A, B ou C? Escolhe uma letra. Dez segundos, valendo!'
+  ];
+  const reactions = [
+    'Parabéns a quem acertou! Quem acertou, digita eu aqui no chat. Bora pra próxima!',
+    'Mandou bem se acertou! Digita eu no chat. Vamos pra próxima!',
+    'Acertou essa? Digita eu no chat. Segura aí que já vem outra!'
+  ];
+  await speak(question + ' ' + spokenChoices + ' ' + prompts[round % prompts.length]);
+  await countdown();
+  get('timer').textContent = '00:00';
+  get('timebar').style.width = '0%';
+  render(true);
+  await speak('Resposta correta: letra ' + letters[answer] + ', ' + choices[answer] + '. ' + reason + ' ' + reactions[round % reactions.length]);
+  await sleep(2000);
+  round = (round + 1) % questions.length;
+}
+
+function chooseVoice() {
+  selectedVoice = synth.getVoices().find(voice => voice.voiceURI === picker.value);
+  return Boolean(selectedVoice);
+}
+
+get('voice-test').onclick = () => {
+  if (!chooseVoice()) return;
+  synth.cancel();
+  void speak('Teste de voz. Está pronto para o desafio?');
 };
+get('quick-start').onclick = async () => {
+  if (playing || !chooseVoice()) return;
+  playing = true;
+  synth.cancel();
+  get('setup').hidden = true;
+  document.documentElement.requestFullscreen?.().catch(() => {});
+  while (playing) await playRound();
+};
+window.addEventListener('pagehide', () => {
+  playing = false;
+  synth?.cancel();
+});
+synth?.addEventListener('voiceschanged', loadVoices);
+loadVoices();
 render();
-tick();
-setInterval(tick, 100);
+get('timer').textContent = '00:10';
 </script>
 </body>
 </html>
