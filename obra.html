@@ -93,9 +93,10 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
     </section>
     <section>
       <strong>Packs de áudio</strong>
-      <p>Adicione seus memes. Cada pack embaralha os arquivos sem repetição até tocar todos. Os arquivos ficam neste navegador.</p>
+      <p>Os memes de intervalo tocam a cada 4 segundos durante a obra. Cada pack toca todos os áudios antes de repetir. Arquivos que você adicionar ficam neste navegador.</p>
       <div class="packs" id="packs"></div>
       <small id="pack-status" role="status"></small>
+      <small id="pack-playback"></small>
     </section>
   </aside>
 </div>
@@ -506,6 +507,8 @@ function sound(kind, power=1) {
     if(power>=5) tone(80,28,.37,.14,.11);
   }
 }
+
+const defaultMemes = [{"name": "Ovelha Gritando Scream", "src": "./obra-audio/meme-01.mp3", "size": 22821}, {"name": "PARE, PAPAPA PARE", "src": "./obra-audio/meme-02.mp3", "size": 30972}, {"name": "Pato Quack", "src": "./obra-audio/meme-03.mp3", "size": 25329}, {"name": "RUN VINE", "src": "./obra-audio/meme-04.mp3", "size": 30972}, {"name": "Ratinhooo", "src": "./obra-audio/meme-05.mp3", "size": 29091}, {"name": "Raze chegou o reggae", "src": "./obra-audio/meme-06.mp3", "size": 12163}, {"name": "Risada de ladrão", "src": "./obra-audio/meme-07.mp3", "size": 16552}, {"name": "Rodrigo Faro Dança Gatinho, dança", "src": "./obra-audio/meme-08.mp3", "size": 16761}, {"name": "Rodrigo Faro PARE!", "src": "./obra-audio/meme-09.mp3", "size": 8402}, {"name": "Rodrigo Faro UIII", "src": "./obra-audio/meme-10.mp3", "size": 12999}, {"name": "Rodrigo Faro que isso meu filho calma(1)", "src": "./obra-audio/meme-11.mp3", "size": 19687}, {"name": "que isso meu filho calma", "src": "./obra-audio/meme-12.mp3", "size": 19060}];
 const packLabels = {
   destruction:'Destruição',
   chatWin:'Vitória do chat',
@@ -513,6 +516,7 @@ const packLabels = {
   ambient:'Memes de intervalo'
 };
 const packFiles = new Map(Object.keys(packLabels).map(key=>[key,[]]));
+packFiles.set('ambient', defaultMemes);
 const decks = new Map();
 const lastFile = new Map();
 const packRows = new Map();
@@ -584,7 +588,8 @@ function stopPack() {
   clearTimeout(current.timer);
   current.player.pause();
   current.player.removeAttribute('src');
-  URL.revokeObjectURL(current.url);
+  if(current.objectUrl) URL.revokeObjectURL(current.objectUrl);
+  get('pack-playback').textContent='';
 }
 
 function playPack(key,{priority=false,preview=false}={}) {
@@ -592,21 +597,24 @@ function playPack(key,{priority=false,preview=false}={}) {
   if(!packFiles.get(key)?.length) return false;
   const now=performance.now();
   if(!preview&&key==='destruction'&&now-lastDestructionAt<3500) return false;
-  if(activePack&&!priority&&!preview) return false;
+  if(activePack&&!priority&&!preview && !(key==='destruction'&&activePack.key==='ambient')) return false;
   const file=nextPackFile(key);
   stopPack();
   if(!preview&&key==='destruction') lastDestructionAt=now;
-  const url=URL.createObjectURL(file);
-  const player=new Audio(url);
-  player.volume=.78;
-  const current={player,url,timer:0};
+  const objectUrl=file instanceof Blob?URL.createObjectURL(file):null;
+  const player=new Audio(objectUrl||file.src);
+  player.volume=key==='ambient'?.67:.78;
+  const current={player,key,objectUrl,timer:0};
   activePack=current;
   function finish(){
     if(activePack===current) stopPack();
   }
+  player.onplaying=()=>{
+    if(activePack===current) get('pack-playback').textContent='Tocando · '+file.name;
+  };
   player.onended=finish;
   player.onerror=finish;
-  current.timer=setTimeout(finish,18000);
+  current.timer=setTimeout(finish,key==='ambient'?3900:18000);
   player.play().catch(()=>{
     finish();
     if(preview) get('pack-status').textContent='O navegador não reproduziu esse arquivo. Tente um MP3 ou WAV.';
@@ -709,7 +717,7 @@ const TRIP_SECONDS = 2.4;
 const state = {
   phase:'ready', paused:false, round:0, blocks:Array.from({length:INITIAL_BLOCKS},(_,i)=>i), time:ROUND_TIME,
   gust:0, flash:0, flashColor:'#fff', particles:[],
-  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0, idleCue:65
+  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0, idleCue:4
 };
 const cooldowns = new Map();
 const recent = new Map();
@@ -799,7 +807,7 @@ function startRound() {
   sirenPlayed=false;
   state.time=ROUND_TIME;
   state.trip=0;
-  state.idleCue=55+Math.random()*25;
+  state.idleCue=4;
   state.gust=0;
   state.flash=0;
   state.particles=[];
@@ -1056,7 +1064,7 @@ function tick(dt) {
   state.idleCue-=dt;
   if(state.idleCue<=0){
     playPack('ambient');
-    state.idleCue=55+Math.random()*35;
+    state.idleCue+=4;
   }
   const before=state.trip;
   state.trip+=dt/TRIP_SECONDS;
