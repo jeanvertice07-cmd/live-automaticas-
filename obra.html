@@ -27,7 +27,7 @@ h1{font-size:8.1cqw;line-height:.9;letter-spacing:-.07em;margin:0;max-width:64cq
 .commands span{white-space:nowrap;font-size:3cqw;color:#f8f6ed;font-weight:800;padding:0 1.1cqw}
 .commands b{color:#ffdc76}
 .overlay{position:absolute;inset:35% 8% auto;display:grid;justify-items:center;text-align:center;gap:1.5cqw;background:#0c1728f4;border:1px solid #8ab0cf80;border-radius:3cqw;padding:4cqw;box-shadow:0 10px 42px #0007}
-.overlay strong{font-size:7cqw;line-height:1;letter-spacing:-.045em}
+#result-face{font-size:16cqw;line-height:1;animation:emoji-in .45s cubic-bezier(.2,.7,.35,1.35) both}@keyframes emoji-in{from{transform:scale(.4) translateY(15px);opacity:0}to{transform:scale(1);opacity:1}}.overlay strong{font-size:7cqw;line-height:1;letter-spacing:-.045em}
 .overlay p{font-size:3.7cqw;margin:0}
 .overlay button{margin-top:1cqw}
 .panel{align-self:center;max-height:calc(100dvh - 36px);overflow:auto;padding:15px;background:#131f32;border:1px solid #2d4159;border-radius:16px;font-size:13px}
@@ -57,6 +57,7 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
       <div class="notice" id="notice"></div>
     </div>
     <div class="overlay" id="overlay">
+      <span id="result-face" aria-hidden="true" hidden></span>
       <strong id="overlay-title">O chat contra o guindaste</strong>
       <p id="overlay-text">Derrube a torre ou segure a construção até o tempo acabar.</p>
       <button class="primary" id="overlay-start" type="button">Começar</button>
@@ -93,7 +94,7 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
     </section>
     <section>
       <strong>Packs de áudio</strong>
-      <p>Os memes de intervalo tocam a cada 4 segundos durante a obra. Cada pack toca todos os áudios antes de repetir. Arquivos que você adicionar ficam neste navegador.</p>
+      <p>O próximo meme toca 4 segundos depois que o anterior termina. Cada pack toca todos os áudios antes de repetir. Arquivos que você adicionar ficam neste navegador.</p>
       <div class="packs" id="packs"></div>
       <small id="pack-status" role="status"></small>
       <small id="pack-playback"></small>
@@ -460,7 +461,7 @@ function sound(kind, power=1) {
   const impact=kind!=='win'&&kind!=='lose'&&kind!=='alarm';
   if(impact&&t-lastHit<.08) return;
   if(impact) lastHit=t;
-  const volume=Math.min(1,(.42+power*.1));
+  const volume=Math.min(1.12,(.42+power*.1)*1.12);
   function tone(freq,end,duration,level,delay=0,type='triangle'){
     const osc=audio.createOscillator();
     const gain=audio.createGain();
@@ -508,7 +509,7 @@ function sound(kind, power=1) {
   }
 }
 
-const defaultMemes = [{"name": "Ovelha Gritando Scream", "src": "./obra-audio/meme-01.mp3", "size": 22821}, {"name": "PARE, PAPAPA PARE", "src": "./obra-audio/meme-02.mp3", "size": 30972}, {"name": "Pato Quack", "src": "./obra-audio/meme-03.mp3", "size": 25329}, {"name": "RUN VINE", "src": "./obra-audio/meme-04.mp3", "size": 30972}, {"name": "Ratinhooo", "src": "./obra-audio/meme-05.mp3", "size": 29091}, {"name": "Raze chegou o reggae", "src": "./obra-audio/meme-06.mp3", "size": 12163}, {"name": "Risada de ladrão", "src": "./obra-audio/meme-07.mp3", "size": 16552}, {"name": "Rodrigo Faro Dança Gatinho, dança", "src": "./obra-audio/meme-08.mp3", "size": 16761}, {"name": "Rodrigo Faro PARE!", "src": "./obra-audio/meme-09.mp3", "size": 8402}, {"name": "Rodrigo Faro UIII", "src": "./obra-audio/meme-10.mp3", "size": 12999}, {"name": "Rodrigo Faro que isso meu filho calma(1)", "src": "./obra-audio/meme-11.mp3", "size": 19687}, {"name": "que isso meu filho calma", "src": "./obra-audio/meme-12.mp3", "size": 19060}];
+const defaultMemes = {"ambient": [{"name": "Ovelha Gritando Scream", "src": "./obra-audio/ambient-01.bin", "offset": 0, "size": 11468}, {"name": "PARE, PAPAPA PARE", "src": "./obra-audio/ambient-01.bin", "offset": 11468, "size": 27020}, {"name": "Pato Quack", "src": "./obra-audio/ambient-01.bin", "offset": 38488, "size": 12620}, {"name": "RUN VINE", "src": "./obra-audio/ambient-01.bin", "offset": 51108, "size": 33164}, {"name": "Ratinhooo", "src": "./obra-audio/ambient-01.bin", "offset": 84272, "size": 14636}, {"name": "Raze chegou o reggae", "src": "./obra-audio/ambient-01.bin", "offset": 98908, "size": 6188}, {"name": "Risada de ladrão", "src": "./obra-audio/ambient-01.bin", "offset": 105096, "size": 8300}, {"name": "Rodrigo Faro Dança Gatinho, dança", "src": "./obra-audio/ambient-02.bin", "offset": 0, "size": 8300}, {"name": "Rodrigo Faro PARE!", "src": "./obra-audio/ambient-02.bin", "offset": 8300, "size": 4268}, {"name": "Rodrigo Faro UIII", "src": "./obra-audio/ambient-02.bin", "offset": 12568, "size": 6572}, {"name": "Rodrigo Faro que isso meu filho calma(1)", "src": "./obra-audio/ambient-02.bin", "offset": 19140, "size": 9932}, {"name": "que isso meu filho calma", "src": "./obra-audio/ambient-02.bin", "offset": 29072, "size": 9452}, {"name": "Silvio Santos certa resposta", "src": "./obra-audio/ambient-02.bin", "offset": 38524, "size": 7724}, {"name": "Silvio Santos e ta bom", "src": "./obra-audio/ambient-02.bin", "offset": 46248, "size": 5900}, {"name": "Silvio Santos está certo disso", "src": "./obra-audio/ambient-03.bin", "offset": 0, "size": 5132}, {"name": "Silvio Santos não consegue né não faz mal", "src": "./obra-audio/ambient-03.bin", "offset": 5132, "size": 10412}, {"name": "Silvio Santos pergunta show do milhão -", "src": "./obra-audio/ambient-03.bin", "offset": 15544, "size": 10220}, {"name": "Silvio Santos peão da casa própria", "src": "./obra-audio/ambient-03.bin", "offset": 25764, "size": 150092}, {"name": "Silvio Santos que pena você errou", "src": "./obra-audio/ambient-03.bin", "offset": 175856, "size": 6764}, {"name": "Silvio Santos é ritmo de festa", "src": "./obra-audio/ambient-03.bin", "offset": 182620, "size": 26444}, {"name": "Som de Beijo", "src": "./obra-audio/ambient-03.bin", "offset": 209064, "size": 14156}, {"name": "Some daqui meu", "src": "./obra-audio/ambient-04.bin", "offset": 0, "size": 34412}, {"name": "Suspense 1", "src": "./obra-audio/ambient-04.bin", "offset": 34412, "size": 8204}, {"name": "Suspense 2", "src": "./obra-audio/ambient-04.bin", "offset": 42616, "size": 13196}, {"name": "Suspense 3", "src": "./obra-audio/ambient-04.bin", "offset": 55812, "size": 6956}, {"name": "Suspense 4", "src": "./obra-audio/ambient-04.bin", "offset": 62768, "size": 11948}, {"name": "Suspense 5", "src": "./obra-audio/ambient-04.bin", "offset": 74716, "size": 12908}, {"name": "Tiringa vai se lascar", "src": "./obra-audio/ambient-04.bin", "offset": 87624, "size": 10316}, {"name": "Tiririca eu vou morree", "src": "./obra-audio/ambient-05.bin", "offset": 0, "size": 7148}, {"name": "Tiririca que é o cantor", "src": "./obra-audio/ambient-05.bin", "offset": 7148, "size": 9164}, {"name": "Vou chegar que nem tazmania", "src": "./obra-audio/ambient-05.bin", "offset": 16312, "size": 116396}], "chatWin": [{"name": "Ratinho Rapaiz", "src": "./obra-audio/chatWin.bin", "offset": 0, "size": 8588}, {"name": "Risada de Aúditorio Silvio Santos -", "src": "./obra-audio/chatWin.bin", "offset": 8588, "size": 10220}, {"name": "Risada de ladrão", "src": "./obra-audio/chatWin.bin", "offset": 18808, "size": 8300}, {"name": "Risadinha Surprise", "src": "./obra-audio/chatWin.bin", "offset": 27108, "size": 3980}, {"name": "Rodrigo Faro é bricandeira hein", "src": "./obra-audio/chatWin.bin", "offset": 31088, "size": 11948}], "builderWin": [{"name": "Raul Gil vamos aplaudir", "src": "./obra-audio/builderWin.bin", "offset": 0, "size": 60332}, {"name": "Resident Evil 4 - Merchant Quotes - Thank You", "src": "./obra-audio/builderWin.bin", "offset": 60332, "size": 10508}]};
 const packLabels = {
   destruction:'Destruição',
   chatWin:'Vitória do chat',
@@ -516,7 +517,10 @@ const packLabels = {
   ambient:'Memes de intervalo'
 };
 const packFiles = new Map(Object.keys(packLabels).map(key=>[key,[]]));
-packFiles.set('ambient', defaultMemes);
+for(const [key, files] of Object.entries(defaultMemes)) packFiles.set(key,files);
+const bundleCache=new Map();
+let nextAmbientAt=Infinity;
+let pendingOutcome=null;
 const decks = new Map();
 const lastFile = new Map();
 const packRows = new Map();
@@ -541,7 +545,11 @@ async function readPackDatabase() {
     for(const key of Object.keys(packLabels)){
       const request=store.get(key);
       request.onsuccess=()=>{
-        if(Array.isArray(request.result)) packFiles.set(key,request.result);
+        const saved=request.result;
+        if(!saved) return;
+        const extra=(Array.isArray(saved)?saved:saved.files||[]).filter(file=>file instanceof Blob);
+        if(saved.defaults===false) packFiles.set(key,extra);
+        else packFiles.set(key,[...(defaultMemes[key]||[]),...extra]);
       };
     }
     transaction.oncomplete=()=>{db.close();resolve();};
@@ -550,11 +558,11 @@ async function readPackDatabase() {
   });
 }
 
-async function savePackDatabase(key) {
+async function savePackDatabase(key,defaults=packFiles.get(key).some(file=>!(file instanceof Blob))) {
   const db=await openPackDatabase();
   const transaction=db.transaction('packs','readwrite');
   return new Promise((resolve,reject)=>{
-    transaction.objectStore('packs').put(packFiles.get(key),key);
+    transaction.objectStore('packs').put({defaults,files:packFiles.get(key).filter(file=>file instanceof Blob)},key);
     transaction.oncomplete=()=>{db.close();resolve();};
     transaction.onerror=()=>{db.close();reject(transaction.error);};
     transaction.onabort=()=>{db.close();reject(transaction.error);};
@@ -585,11 +593,23 @@ function stopPack() {
   if(!activePack) return;
   const current=activePack;
   activePack=null;
-  clearTimeout(current.timer);
-  current.player.pause();
-  current.player.removeAttribute('src');
+  if(current.timer) clearTimeout(current.timer);
+  nextAmbientAt=performance.now()+4000;
+  current.player?.pause();
+  current.player?.removeAttribute('src');
   if(current.objectUrl) URL.revokeObjectURL(current.objectUrl);
   get('pack-playback').textContent='';
+}
+
+function loadBundle(src) {
+  if(!bundleCache.has(src)){
+    const request=fetch(src).then(response=>{
+      if(!response.ok) throw new Error('Pacote indisponível.');
+      return response.blob();
+    }).catch(error=>{ bundleCache.delete(src);throw error; });
+    bundleCache.set(src,request);
+  }
+  return bundleCache.get(src);
 }
 
 function playPack(key,{priority=false,preview=false}={}) {
@@ -597,29 +617,63 @@ function playPack(key,{priority=false,preview=false}={}) {
   if(!packFiles.get(key)?.length) return false;
   const now=performance.now();
   if(!preview&&key==='destruction'&&now-lastDestructionAt<3500) return false;
-  if(activePack&&!priority&&!preview && !(key==='destruction'&&activePack.key==='ambient')) return false;
+  if(!preview&&(activePack||now<nextAmbientAt)){
+    if(priority) pendingOutcome=key;
+    return false;
+  }
   const file=nextPackFile(key);
   stopPack();
   if(!preview&&key==='destruction') lastDestructionAt=now;
-  const objectUrl=file instanceof Blob?URL.createObjectURL(file):null;
-  const player=new Audio(objectUrl||file.src);
-  player.volume=key==='ambient'?.67:.78;
-  const current={player,key,objectUrl,timer:0};
+  const current={key,player:null,objectUrl:null,timer:0};
   activePack=current;
-  function finish(){
-    if(activePack===current) stopPack();
-  }
-  player.onplaying=()=>{
-    if(activePack===current) get('pack-playback').textContent='Tocando · '+file.name;
-  };
-  player.onended=finish;
-  player.onerror=finish;
-  current.timer=setTimeout(finish,key==='ambient'?3900:18000);
-  player.play().catch(()=>{
+  const finish=()=>{ if(activePack===current) stopPack(); };
+  const failed=()=>{
     finish();
-    if(preview) get('pack-status').textContent='O navegador não reproduziu esse arquivo. Tente um MP3 ou WAV.';
-  });
+    if(preview) get('pack-status').textContent='O navegador não reproduziu esse arquivo. Tente novamente ou adicione outro MP3.';
+  };
+  const start=blob=>{
+    if(activePack!==current) return;
+    current.objectUrl=blob?URL.createObjectURL(blob):null;
+    const player=new Audio(current.objectUrl||file.src);
+    current.player=player;
+    player.volume=key==='ambient'?.67:.78;
+    player.onplaying=()=>{
+      if(activePack!==current) return;
+      clearTimeout(current.timer);
+      current.timer=0;
+      get('pack-playback').textContent='Tocando · '+file.name;
+    };
+    player.onended=finish;
+    player.onerror=failed;
+    player.play().catch(failed);
+  };
+  current.timer=setTimeout(failed,20000);
+  if(file instanceof Blob) start(file);
+  else if(Number.isInteger(file.offset)) {
+    loadBundle(file.src).then(bundle=>{
+      if(file.offset+file.size>bundle.size) throw new Error('Clipe incompleto.');
+      start(bundle.slice(file.offset,file.offset+file.size,'audio/mpeg'));
+    }).catch(failed);
+  } else start();
   return true;
+}
+
+function startAmbientClock() {
+  if(nextAmbientAt===Infinity){
+    nextAmbientAt=performance.now()+4000;
+    const sources=new Set(Object.values(defaultMemes).flat().map(file=>file.src));
+    for(const src of sources) void loadBundle(src).catch(()=>{});
+  }
+}
+
+function tickAmbient(allowAmbient) {
+  if(!soundEnabled||activePack||performance.now()<nextAmbientAt) return;
+  if(pendingOutcome){
+    const key=pendingOutcome;
+    pendingOutcome=null;
+    if(playPack(key)) return;
+  }
+  if(allowAmbient&&!playPack('ambient')) nextAmbientAt=performance.now()+4000;
 }
 
 function updatePackRow(key) {
@@ -666,14 +720,14 @@ function buildPackPanel() {
       const next=[...previous];
       for(const file of valid){
         const id=file.name+':'+file.size;
-        if(!seen.has(id)&&next.length<30){
+        if(!seen.has(id)&&next.length<64){
           seen.add(id);
           next.push(file);
         }
       }
       const added=next.length-previous.length;
       if(!added){
-        get('pack-status').textContent='Nenhum áudio novo. Cada pack aceita até 30 arquivos de até 12 MB.';
+        get('pack-status').textContent='Nenhum áudio novo. Cada pack aceita até 64 arquivos de até 12 MB.';
         return;
       }
       packFiles.set(key,next);
@@ -717,7 +771,7 @@ const TRIP_SECONDS = 2.4;
 const state = {
   phase:'ready', paused:false, round:0, blocks:Array.from({length:INITIAL_BLOCKS},(_,i)=>i), time:ROUND_TIME,
   gust:0, flash:0, flashColor:'#fff', particles:[],
-  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0, idleCue:4
+  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0
 };
 const cooldowns = new Map();
 const recent = new Map();
@@ -778,9 +832,11 @@ function giftEffect(name, unit) {
   };
 }
 
-function overlay(title,description,showStart=false) {
+function overlay(title,description,showStart=false,face='') {
   get('overlay').hidden=false;
   get('overlay-title').textContent=title;
+  get('result-face').textContent=face;
+  get('result-face').hidden=!face;
   get('overlay-text').textContent=description;
   get('overlay-start').hidden=!showStart;
 }
@@ -807,7 +863,7 @@ function startRound() {
   sirenPlayed=false;
   state.time=ROUND_TIME;
   state.trip=0;
-  state.idleCue=4;
+  startAmbientClock();
   state.gust=0;
   state.flash=0;
   state.particles=[];
@@ -826,7 +882,7 @@ function result(chatWon) {
   get('pause').disabled=true;
   const title=chatWon?'O chat venceu!':'O guindaste venceu!';
   const message=state.blocks.length===0?'A torre veio abaixo.':chatWon?'O chat segurou a obra até o tempo acabar.':'A obra chegou ao último andar.';
-  overlay(title,message+' Próxima rodada em 5 segundos.');
+  overlay(title,message+' Próxima rodada em instantes.',false,chatWon?'😭':'😄');
   burst(chatWon?114:38,chatWon?'#ffe087':'#bad3e9',3);
   sound(chatWon?'win':'lose');
   playPack(chatWon?'chatWin':'builderWin',{priority:true});
@@ -1047,6 +1103,7 @@ function tick(dt) {
     debris.y=Math.max(0,debris.y+debris.vy*dt);debris.vy-=11*dt;
   }
   state.rubble=state.rubble.filter(piece=>piece.life>0);
+  if(state.phase==='running'||state.phase==='result') tickAmbient(state.phase==='running');
   if(state.phase==='result'){
     state.resultTime-=dt;
     if(state.resultTime<=0) startRound();
@@ -1061,11 +1118,6 @@ function tick(dt) {
   }
   state.time=Math.max(0,state.time-dt);
   if(state.time<=10 && !sirenPlayed) { sirenPlayed=true;sound('alarm'); }
-  state.idleCue-=dt;
-  if(state.idleCue<=0){
-    playPack('ambient');
-    state.idleCue+=4;
-  }
   const before=state.trip;
   state.trip+=dt/TRIP_SECONDS;
   if(before<.17&&state.trip>=.17) sound('pickup',.6);
