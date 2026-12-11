@@ -23,9 +23,10 @@ h1{font-size:8.1cqw;line-height:.9;letter-spacing:-.07em;margin:0;max-width:64cq
 
 .notice{margin-top:2.2cqw;min-height:5.8cqw;padding:1.3cqw 2.4cqw;border-radius:2cqw;background:#102139ed;border:1px solid #6785a46e;display:flex;align-items:center;gap:2cqw;font-size:3.3cqw;line-height:1.22;font-weight:760;overflow-wrap:anywhere}
 .notice:empty{visibility:hidden}
-.commands{display:flex;gap:1.4cqw;justify-content:center;flex-wrap:wrap;padding:2cqw;background:#0b1829ee;border-radius:2.6cqw;border:1px solid #6785a470}
-.commands span{white-space:nowrap;font-size:3cqw;color:#f8f6ed;font-weight:800;padding:0 1.1cqw}
-.commands b{color:#ffdc76}
+.live-guide{margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.45cqw;padding:1.65cqw;background:#0c1729ed;border:1px solid #8299b982;border-radius:2.7cqw;box-shadow:0 5px 22px #07122288}
+.live-guide-item{min-width:0;display:flex;align-items:center;gap:1.4cqw;background:#22324ce0;border-radius:1.7cqw;padding:1.4cqw;color:#dce6f3;line-height:1.15;font-size:2.8cqw}
+.live-guide-item b{display:block;color:#ffda80;font-size:3.1cqw;letter-spacing:.015em;overflow-wrap:anywhere}
+.rose-gift{display:block;flex:0 0 7cqw;width:7cqw;height:7cqw}
 .overlay{position:absolute;inset:35% 8% auto;display:grid;justify-items:center;text-align:center;gap:1.5cqw;background:#0c1728f4;border:1px solid #8ab0cf80;border-radius:3cqw;padding:4cqw;box-shadow:0 10px 42px #0007}
 #result-face{font-size:16cqw;line-height:1;animation:emoji-in .45s cubic-bezier(.2,.7,.35,1.35) both}@keyframes emoji-in{from{transform:scale(.4) translateY(15px);opacity:0}to{transform:scale(1);opacity:1}}.overlay strong{font-size:7cqw;line-height:1;letter-spacing:-.045em}
 .overlay p{font-size:3.7cqw;margin:0}
@@ -55,6 +56,12 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
       <header class="brand"><h1>Derruba<br>a Obra</h1><span class="clock" id="clock">3:00</span></header>
       <div class="meter"><div class="meter-label"><span id="goal">Detone antes do 12º andar</span><span id="progress">4 / 12 andares</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
       <div class="notice" id="notice"></div>
+      <footer class="live-guide" aria-label="Como participar">
+        <div class="live-guide-item"><span>Comente <b>DERRUBA</b> Marreta tira 3 blocos</span></div>
+        <div class="live-guide-item"><span>Comente <b>VENTO</b> Rajada tira 2 blocos</span></div>
+        <div class="live-guide-item"><span>Comente <b>TERREMOTO</b> Tremor tira 5 blocos</span></div>
+        <div class="live-guide-item"><svg class="rose-gift" viewBox="0 0 195 195" aria-hidden="true"><image width="195" height="195" href="data:image/webp;base64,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"/></svg><span>Presente <b>Rosa</b> Marreta tira 3 blocos</span></div>
+      </footer>
     </div>
     <div class="overlay" id="overlay">
       <span id="result-face" aria-hidden="true" hidden></span>
@@ -69,22 +76,9 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
     <section>
       <div class="actions"><button class="primary" id="connect" type="button">Conectar TikFinity</button><button id="pause" type="button" disabled>Pausar</button><button id="fullscreen" type="button">Tela cheia</button><button id="sound" type="button" aria-pressed="true">Som ligado</button></div>
       <p id="connection" role="status">Desconectado. Abra o TikFinity Desktop neste PC.</p>
-      <p>Na captura, <b>Espaço</b> pausa. <b>Esc</b> volta ao painel.</p><p>Comandos do chat: <b>DERRUBA</b>, <b>VENTO</b> e <b>TERREMOTO</b>.</p>
+      <p>Na captura, <b>Espaço</b> pausa. <b>Esc</b> volta ao painel. Para abrir outras abas, mantenha o jogo ativo numa janela separada.</p>
     </section>
     <section>
-      <strong>Teste fora do ar</strong>
-      <p>Os botões simulam eventos. A demo desliga ao conectar o TikFinity.</p>
-      <div class="actions">
-        <button id="demo" type="button">Demo automática</button>
-        <button data-chat="DERRUBA" type="button">DERRUBA</button>
-        <button data-chat="VENTO" type="button">VENTO</button>
-        <button data-chat="TERREMOTO" type="button">TERREMOTO</button>
-        <button data-gift="rose" type="button">Rosa</button>
-        <button data-gift="finger" type="button">Coração</button>
-        <button data-gift="cap" type="button">Boné</button>
-        <button data-gift="galaxy" type="button">Galáxia</button>
-        <button data-gift="lion" type="button">Leão</button>
-      </div>
       <p id="events">Ao vivo · 0 comentários aceitos · 0 presentes</p>
     </section>
     <section>
@@ -771,7 +765,7 @@ const TRIP_SECONDS = 2.4;
 const state = {
   phase:'ready', paused:false, round:0, blocks:Array.from({length:INITIAL_BLOCKS},(_,i)=>i), time:ROUND_TIME,
   gust:0, flash:0, flashColor:'#fff', particles:[],
-  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0
+  noticeTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0
 };
 const cooldowns = new Map();
 const recent = new Map();
@@ -868,7 +862,6 @@ function startRound() {
   state.flash=0;
   state.particles=[];
   state.effect=null;
-  state.demoTime=1.2;
   get('overlay').hidden=true;
   get('pause').disabled=false;
   get('pause').textContent='Pausar';
@@ -888,7 +881,7 @@ function result(chatWon) {
   playPack(chatWon?'chatWin':'builderWin',{priority:true});
 }
 
-function damageTower(requested, effect, who, simulated) {
+function damageTower(requested, effect, who) {
   const removed=state.blocks.splice(Math.max(0,state.blocks.length-requested));
   for(const index of removed) {
     const b=blockGeometry(index);
@@ -905,7 +898,7 @@ function damageTower(requested, effect, who, simulated) {
   const kind=effect.kind==='meteor'||effect.kind==='collapse'?'crash':effect.kind;
   sound(kind,Math.max(1,requested/4));
   if(removed.length) playPack('destruction');
-  notice((simulated?'Teste · ':'')+who+' · '+effect.label+' · −'+removed.length+(removed.length===1?' bloco':' blocos'),effect.color,3.4);
+  notice(who+' · '+effect.label+' · −'+removed.length+(removed.length===1?' bloco':' blocos'),effect.color,3.4);
   syncHud();
 }
 
@@ -930,38 +923,34 @@ const chatEffects={
   vento:{label:'Vendaval do chat',color:'#a9dcff',damage:2,particles:28,kind:'wind'},
   terremoto:{label:'Terremoto do chat',color:'#ffd57b',damage:5,particles:46,kind:'quake'}
 };
-function chatAction(command,who,simulated=false) {
+function chatAction(command,who) {
   if(state.phase!=='running'||state.paused) return false;
   const action=normalize(command).replace(/^!/, '').split(/\s+/)[0];
   const effect=Object.hasOwn(chatEffects,action)?chatEffects[action]:null;
   if(!effect) return false;
-  if(!simulated){
-    const now=performance.now();
-    const last=cooldowns.get(who)??-Infinity;
-    if(now-last<5000) return false;
-    cooldowns.set(who,now);
-    if(cooldowns.size>3000) cooldowns.delete(cooldowns.keys().next().value);
-    state.chat++;
-    refreshEvents();
-  }
-  damageTower(effect.damage,effect,who,simulated);
+  const now=performance.now();
+  const last=cooldowns.get(who)??-Infinity;
+  if(now-last<5000) return false;
+  cooldowns.set(who,now);
+  if(cooldowns.size>3000) cooldowns.delete(cooldowns.keys().next().value);
+  state.chat++;
+  refreshEvents();
+  damageTower(effect.damage,effect,who);
   if(!state.blocks.length) result(true);
   return true;
 }
 
-function giftAction(name,value,count,who,simulated=false) {
+function giftAction(name,value,count,who) {
   if(state.phase!=='running'||state.paused) {
-    if(!simulated && giftQueue.length<100) giftQueue.push([name,value,count,who]);
+    if(giftQueue.length<100) giftQueue.push([name,value,count,who]);
     return false;
   }
   const effect=giftEffect(name,value);
   const boost=Math.min(3,Math.sqrt(count));
   const damage=Math.min(52,Math.round(effect.damage*boost),Math.max(effect.damage===3?3:5,Math.ceil(state.blocks.length*.34)));
-  damageTower(damage,{...effect,label:(count>1?count+'× ':'')+name+' · '+effect.label,particles:Math.round(effect.particles*boost)},who,simulated);
-  if(!simulated){
-    state.gifts+=count;
-    refreshEvents();
-  }
+  damageTower(damage,{...effect,label:(count>1?count+'× ':'')+name+' · '+effect.label,particles:Math.round(effect.particles*boost)},who);
+  state.gifts+=count;
+  refreshEvents();
   if(!state.blocks.length) result(true);
   return true;
 }
@@ -990,7 +979,8 @@ function receive(payload) {
     if(remember(knownId?'chat:'+knownId:'')) chatAction(data.comment,who);
     return;
   }
-  const name=String(data.giftName??data.gift?.name??'Presente').slice(0,55);
+  const giftId=Number(data.giftId??data.gift?.id);
+  const name=giftId===5655?'Rosa':String(data.giftName??data.gift?.name??'Presente').slice(0,55);
   const count=Math.max(1,Math.min(999,Math.floor(Number(data.repeatCount)||1)));
   const value=Math.max(1,Math.min(100000,Number(data.diamondCount??data.gift?.diamondCount??data.giftDetails?.diamondCount)||1));
   if(Number(data.giftType??data.gift?.giftType)===1){
@@ -1025,6 +1015,7 @@ function connectLocal() {
       if(socket!==channel || typeof event.data!=='string') return;
       let payload;
       try { payload=JSON.parse(event.data); } catch { return; }
+      advanceClock(performance.now());
       receive(payload);
     };
     channel.onclose=()=>{
@@ -1040,17 +1031,10 @@ function connectLocal() {
   }
 }
 
-function setDemo(enabled) {
-  state.demo=enabled;
-  get('demo').textContent=enabled?'Parar demo':'Demo automática';
-  get('goal').textContent=enabled?'Demonstração · ataques simulados':'Detone antes do 12º andar';
-}
-
 function setConnected(enabled) {
   keepConnected=enabled;
   stopPack();
   if(enabled){
-    setDemo(false);
     reconnectDelay=1500;
     connectLocal();
   }else{
@@ -1073,15 +1057,6 @@ function syncHud() {
   get('fill').style.width=(state.blocks.length/TARGET*100)+'%';
   get('clock').classList.toggle('urgent',seconds<=10&&state.phase==='running');
 }
-
-const demoActions=[
-  ()=>chatAction('derruba','Lia',true),
-  ()=>chatAction('vento','Gui',true),
-  ()=>chatAction('terremoto','Nina',true),
-  ()=>giftAction('Rosa',1,1,'Rafa',true),
-  ()=>giftAction('Galáxia',1000,1,'Bia',true)
-];
-let demoIndex=0;
 
 function tick(dt) {
   if(state.paused) return;
@@ -1127,13 +1102,6 @@ function tick(dt) {
     sound('place',.8);
     if(state.blocks.length%BLOCKS_PER_FLOOR<3) burst(15,'#ffd772',state.blocks.length/45);
   }
-  if(state.demo){
-    state.demoTime-=dt;
-    if(state.demoTime<=0){
-      demoActions[demoIndex++%demoActions.length]();
-      state.demoTime=2.5;
-    }
-  }
   if(state.phase!=='running') return;
   if(state.blocks.length>=TARGET) result(false);
   else if(state.time<=0) result(true);
@@ -1158,13 +1126,6 @@ get('sound').onclick=()=>{
 };
 get('connect').onclick=()=>setConnected(!keepConnected);
 get('pause').onclick=togglePause;
-get('demo').onclick=()=>{
-  if(state.demo) { setDemo(false); return; }
-  if(keepConnected) setConnected(false);
-  unlockSound();
-  setDemo(true);
-  if(state.phase!=='running') startRound();
-};
 get('hide-panel').onclick=()=>{
   document.body.classList.add('capture');
   get('stage').focus();
@@ -1184,35 +1145,39 @@ window.addEventListener('keydown',event=>{
     event.preventDefault();togglePause();
   }
 });
-for(const button of document.querySelectorAll('[data-chat]')){
-  button.onclick=()=>{
-    if(keepConnected) return;
-    unlockSound();
-    if(state.phase!=='running') startRound();
-    chatAction(button.dataset.chat,'Visitante',true);
-  };
-}
-const samples={rose:['Rosa',1],finger:['Finger Heart',5],cap:['Boné',99],galaxy:['Galáxia',1000],lion:['Leão',29999]};
-for(const button of document.querySelectorAll('[data-gift]')){
-  button.onclick=()=>{
-    if(keepConnected) return;
-    unlockSound();
-    if(state.phase!=='running') startRound();
-    const [name,amount]=samples[button.dataset.gift];
-    giftAction(name,amount,1,'Visitante',true);
-  };
-}
 window.addEventListener('pagehide',()=>{stopPack();setConnected(false);});
 window.addEventListener('resize',resize);
 document.addEventListener('fullscreenchange',resize);
 resize();
-let last=performance.now(), lastHud=0;
-function animate(now) {
-  const dt=Math.min(.1,Math.max(0,(now-last)/1000));
-  last=now;
-  tick(dt);
-  if(now-lastHud>160) { syncHud();lastHud=now; }
-  paint(visualTime);
+let lastTick=performance.now();
+let lastHud=0;
+function advanceClock(now) {
+  let remaining=Math.min(ROUND_TIME,Math.max(0,(now-lastTick)/1000));
+  lastTick=now;
+  while(remaining>.00001){
+    const step=Math.min(.15,remaining);
+    tick(step);
+    remaining-=step;
+  }
+  if(now-lastHud>=150){
+    syncHud();
+    lastHud=now;
+  }
+}
+
+setInterval(()=>{
+  if(document.hidden) advanceClock(performance.now());
+},100);
+document.addEventListener('visibilitychange',()=>{
+  advanceClock(performance.now());
+  if(!document.hidden) paint(visualTime);
+});
+
+function animate() {
+  if(!document.hidden){
+    advanceClock(performance.now());
+    paint(visualTime);
+  }
   requestAnimationFrame(animate);
 }
 requestAnimationFrame(animate);
