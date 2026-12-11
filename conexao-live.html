@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teste de conexão · Jogo da LIVE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4fa;color:#18223a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,650px);margin:clamp(24px,8vh,80px) auto}h1{line-height:1.1;letter-spacing:-.04em;margin:0 0 12px}
+section{background:white;border:1px solid #dde3ed;border-radius:16px;padding:20px;margin:16px 0}
+h2{font-size:17px;margin:0}p{margin:8px 0 12px}button{border:1px solid #d2d9e9;border-radius:9px;padding:8px 12px;background:#fff;color:inherit;font:inherit;cursor:pointer}
+#connect{background:#4233a4;color:white;border-color:transparent}button:disabled{cursor:wait;opacity:.65}
+.actions,.counts{display:flex;gap:8px;flex-wrap:wrap}dl{margin:0;flex:1;min-width:125px;background:#f1f4fa;padding:8px 12px;border-radius:9px}dt{font-size:14px}dd{font-weight:750;font-size:24px;margin:0}li{padding:4px 0;overflow-wrap:anywhere}small{display:block;color:#525f77}
+</style>
+<main>
+  <h1>Teste de conexão da LIVE</h1>
+  <p>Confira se os comentários e presentes chegam ao jogo antes de colocar a tela na transmissão.</p>
+  <section>
+    <h2>TikFinity no Windows</h2>
+    <p>Abra o TikFinity Desktop, conecte o seu perfil no aplicativo e depois clique abaixo. Se o navegador pedir acesso local, autorize para este site.</p>
+    <button id="connect" type="button">Conectar TikFinity</button>
+    <p role="status" id="status">Desconectado.</p>
+    <small>A conexão local pode abrir mesmo com a LIVE fora do ar. O primeiro evento real confirma o caminho completo.</small>
+  </section>
+  <section>
+    <h2>Eventos recebidos</h2>
+    <div class="counts">
+      <dl><dt>Comentários</dt><dd id="chat-count">0</dd></dl>
+      <dl><dt>Presentes</dt><dd id="gift-count">0</dd></dl>
+    </div>
+    <ol id="events" aria-label="Eventos recentes"></ol>
+    <div class="actions"><button id="sample-chat" type="button">Simular comentário</button><button id="sample-gift" type="button">Simular rosa</button></div>
+    <small>As simulações são marcadas no histórico e ficam fora dos contadores reais.</small>
+  </section>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const connect = get('connect');
+let socket;
+const counts = {chat:0,gift:0};
+
+function accept(payload, simulated = false) {
+  const data = payload?.data;
+  const type = payload?.event;
+  if (!data || (type !== 'chat' && type !== 'gift')) return;
+  const person = String(data.uniqueId ?? data.user?.uniqueId ?? data.nickname ?? 'Espectador').slice(0,60);
+  const message = type === 'chat' ? String(data.comment ?? '').trim().slice(0,160) : '';
+  if (type === 'chat' && !message) return;
+  if (type === 'gift' && Number(data.giftType) === 1 && !data.repeatEnd) return;
+  const quantity = type === 'gift' ? Math.max(1, Math.floor(Number(data.repeatCount) || 1)) : 1;
+  const description = type === 'chat' ? message : quantity + ' × ' + String(data.giftName ?? data.gift?.name ?? 'presente').slice(0,70);
+  if (!simulated) {
+    counts[type] += quantity;
+    get(type + '-count').textContent = counts[type];
+    get('status').textContent = 'Conectado. Evento real recebido da LIVE.';
+  }
+  const item = document.createElement('li');
+  item.textContent = (simulated ? 'Simulação · ' : '') + person + ' — ' + description;
+  const list = get('events');
+  list.prepend(item);
+  if (list.childElementCount > 8) list.lastElementChild.remove();
+}
+
+connect.onclick = () => {
+  if (socket?.readyState === WebSocket.OPEN) {
+    socket.close();
+    return;
+  }
+  if (socket?.readyState === WebSocket.CONNECTING) return;
+  get('status').textContent = 'Conectando ao aplicativo local…';
+  connect.disabled = true;
+  try {
+    const connection = new WebSocket('ws://localhost:21213/');
+    socket = connection;
+    connection.onopen = () => {
+      get('status').textContent = 'TikFinity local conectado. Aguardando um evento real.';
+      connect.textContent = 'Desconectar';
+      connect.disabled = false;
+    };
+    connection.onclose = event => {
+      get('status').textContent = event.wasClean ? 'Desconectado.' : 'Conexão local falhou. Confira o TikFinity Desktop e a permissão de acesso local do navegador.';
+      connect.textContent = 'Conectar TikFinity';
+      connect.disabled = false;
+    };
+    connection.onmessage = message => {
+      if (typeof message.data !== 'string') return;
+      let payload;
+      try { payload = JSON.parse(message.data); } catch { return; }
+      accept(payload);
+    };
+  } catch {
+    get('status').textContent = 'O navegador não conseguiu iniciar a conexão local.';
+    connect.disabled = false;
+  }
+};
+
+get('sample-chat').onclick = () => accept({event:'chat',data:{uniqueId:'torcida',comment:'BR'}},true);
+get('sample-gift').onclick = () => accept({event:'gift',data:{uniqueId:'torcida',giftName:'Rosa',repeatCount:1}},true);
+</script>
+</html>
