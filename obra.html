@@ -39,6 +39,7 @@ button.primary{background:#ffd368;color:#142033;border-color:#ffd368;font-weight
 button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:6px;flex-wrap:wrap}
 .overlay button{font-size:3.7cqw}
 .packs{display:grid;gap:7px}.pack{padding:7px;background:#19283e;border-radius:7px}.pack header{margin-bottom:5px}.pack input{display:block;width:100%;font:inherit;font-size:11px;margin-bottom:5px}.pack button{padding:4px 7px;font-size:12px}
+.music-volume{display:flex;align-items:center;gap:8px;margin:8px 0}.music-volume input{min-width:0;flex:1}.music-file{display:grid;gap:4px;margin:8px 0}.music-file input{width:100%;font:inherit}#music-status{display:block;margin-top:6px}
 details{margin-top:8px}summary{cursor:pointer;color:#ffdb7a}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;margin:8px 0 0}dt{font-weight:800;color:#ffe196}dd{margin:0;color:#c9d7e9}
 .panel-toggle{position:absolute;right:3cqw;bottom:2cqw;padding:.55cqw 1.6cqw;font-size:2.9cqw;opacity:.84}
@@ -85,6 +86,14 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
       <strong>Efeitos dos presentes</strong>
       <dl><dt>Rosa</dt><dd>Marreta na torre.</dd><dt>GG</dt><dd>Chuva de ferramentas.</dd><dt>Coração</dt><dd>Vendaval que arranca blocos.</dd><dt>Boné</dt><dd>Bola de demolição.</dd><dt>Galáxia</dt><dd>Chuva de meteoros.</dd><dt>Leão</dt><dd>Demolição em cadeia.</dd></dl>
       <details><summary>Outros presentes</summary><p>O jogo usa o valor unitário informado pelo TikFinity para escolher os efeitos por faixa. Combos finalizados ampliam o dano. Cada impacto remove apenas parte da estrutura.</p></details>
+    </section>
+    <section>
+      <strong>Música de fundo</strong>
+      <p>Trilha instrumental em loop. O volume baixa sozinho quando um meme toca.</p>
+      <label class="music-volume">Volume <input id="music-volume" type="range" min="0" max="20" step="1" value="6"><output id="music-level">6%</output></label>
+      <label class="music-file">Usar minha música <input id="music-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a"></label>
+      <button id="music-default" type="button">Voltar para a trilha original</button>
+      <small id="music-status" role="status">Trilha original em loop</small>
     </section>
     <section>
       <strong>Packs de áudio</strong>
@@ -593,6 +602,7 @@ function stopPack() {
   current.player?.removeAttribute('src');
   if(current.objectUrl) URL.revokeObjectURL(current.objectUrl);
   get('pack-playback').textContent='';
+  duckMusic(false);
 }
 
 function loadBundle(src) {
@@ -636,6 +646,7 @@ function playPack(key,{priority=false,preview=false}={}) {
       clearTimeout(current.timer);
       current.timer=0;
       get('pack-playback').textContent='Tocando · '+file.name;
+      duckMusic(true);
     };
     player.onended=finish;
     player.onerror=failed;
@@ -756,6 +767,164 @@ const packsReady=readPackDatabase().then(()=>{
   get('pack-status').textContent='O armazenamento local está indisponível. Os áudios funcionarão enquanto a aba estiver aberta.';
 });
 buildPackPanel();
+let musicWanted=false;
+let musicDucked=false;
+let musicNode;
+let musicGain;
+let stockMusic;
+let customMusic;
+let musicLoad=0;
+const musicVolume=get('music-volume');
+const musicLabel=get('music-status');
+try{
+  const saved=localStorage.getItem('obra-music-volume');
+  if(saved!==null&&Number.isFinite(Number(saved))) musicVolume.value=String(Math.max(0,Math.min(20,Number(saved))));
+} catch {}
+
+function makeStockMusic() {
+  const beat=.625;
+  const bars=16;
+  const duration=bars*4*beat;
+  const rate=22050;
+  const buffer=audio.createBuffer(1,Math.round(duration*rate),rate);
+  const samples=buffer.getChannelData(0);
+  const chords=[[48,55,60,64,67,71],[45,52,57,60,64,67],[50,57,60,65,69,72],[43,50,55,60,62,65]];
+  const phrase=[2,4,3,4,5,4,3,2];
+  function note(midi,start,length,level,kind){
+    const frequency=440*2**((midi-69)/12);
+    const step=Math.PI*2*frequency/rate;
+    const offset=Math.floor(start*rate);
+    const count=Math.ceil(length*rate);
+    for(let sample=0;sample<count;sample++){
+      const age=sample/rate;
+      const envelope=Math.min(1,age/.025)*Math.min(1,(length-age)/.12)*Math.exp(-age*(kind==='bass'?2:3.8));
+      const angle=sample*step;
+      const timbre=(Math.sin(angle)+.19*Math.sin(angle*2)+.06*Math.sin(angle*3 + Math.sin(age*9)))/1.25;
+      samples[(offset+sample)%samples.length]+=timbre*envelope*level;
+    }
+  }
+  for(let bar=0;bar<bars;bar++){
+    const chord=chords[bar%chords.length];
+    const start=bar*4*beat;
+    note(chord[0]-12,start,beat*1.90,.24,'bass');
+    note(chord[1]-12,start+beat*2.5,beat*1.35,.12,'bass');
+    for(const key of [1,2,3,4]) note(chord[key],start+beat*.12+key*.037,beat*2.6,.078,'chord');
+    const intro=bar%4===3?2:0;
+    for(let hit=0;hit<4;hit++){
+      const degree=phrase[(bar*2+hit+intro)%phrase.length];
+      const octave=(bar%4===1&&hit===2)?12:0;
+      note(chord[degree]+octave,start+beat*(hit+(.28*(hit%2))),beat*.69,.13,'lead');
+    }
+  }
+  return buffer;
+}
+
+function refreshMusicVolume() {
+  if(!musicGain||!audio) return;
+  const amount=Number(musicVolume.value)/100;
+  musicGain.gain.setTargetAtTime(amount*(musicDucked?.28:1),audio.currentTime,.13);
+}
+
+function stopMusic() {
+  if(!musicNode) return;
+  musicNode.stop();
+  musicNode.disconnect();
+  musicNode=null;
+}
+
+function syncMusic(wanted=musicWanted) {
+  musicWanted=wanted;
+  if(!musicWanted||!soundEnabled||Number(musicVolume.value)===0||!audio||audio.state==='closed'){
+    stopMusic();
+    return;
+  }
+  if(!musicNode){
+    if(!musicGain){
+      musicGain=audio.createGain();
+      musicGain.connect(audio.destination);
+    }
+    musicGain.gain.value=0;
+    musicNode=audio.createBufferSource();
+    musicNode.buffer=customMusic||(stockMusic??=makeStockMusic());
+    musicNode.loop=true;
+    musicNode.connect(musicGain);
+    musicNode.start();
+  }
+  refreshMusicVolume();
+}
+
+function duckMusic(active) {
+  musicDucked=active;
+  refreshMusicVolume();
+}
+
+async function storeMusic(file) {
+  const db=await openPackDatabase();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('packs','readwrite');
+    const store=tx.objectStore('packs');
+    if(file) store.put(file,'backgroundMusic');
+    else store.delete('backgroundMusic');
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onabort=tx.onerror=()=>{db.close();reject(tx.error);};
+  });
+}
+
+async function applyMusic(file) {
+  const request=++musicLoad;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine) throw new Error('Áudio indisponível neste navegador.');
+  audio??=new AudioEngine();
+  const buffer=await audio.decodeAudioData(await file.arrayBuffer());
+  if(request!==musicLoad) return false;
+  customMusic=buffer;
+  stopMusic();
+  syncMusic();
+  musicLabel.textContent='Trilha selecionada · '+file.name;
+  return true;
+}
+
+async function restoreMusic() {
+  try{
+    const db=await openPackDatabase();
+    const file=await new Promise((resolve,reject)=>{
+      const req=db.transaction('packs','readonly').objectStore('packs').get('backgroundMusic');
+      req.onsuccess=()=>{db.close();resolve(req.result);};
+      req.onerror=()=>{db.close();reject(req.error);};
+    });
+    if(file instanceof Blob&&musicLoad===0) await applyMusic(file);
+  }catch {}
+}
+
+musicVolume.oninput=()=>{
+  get('music-level').textContent=musicVolume.value+'%';
+  try{ localStorage.setItem('obra-music-volume',musicVolume.value); }catch{}
+  if(Number(musicVolume.value)>0&&musicWanted) unlockSound();
+  syncMusic();
+};
+get('music-level').textContent=musicVolume.value+'%';
+get('music-file').onchange=async event=>{
+  const file=event.target.files[0];
+  event.target.value='';
+  if(!file) return;
+  if(file.size>30*1024*1024){musicLabel.textContent='Escolha um áudio de até 30 MB.';return;}
+  try {
+    if(!await applyMusic(file)) return;
+  }catch{
+    musicLabel.textContent='Não foi possível abrir esse áudio. Tente um MP3 ou WAV.';
+    return;
+  }
+  try{await storeMusic(file);} catch{musicLabel.textContent='Trilha carregada para esta sessão. O navegador não conseguiu salvá-la.';}
+};
+get('music-default').onclick=async ()=>{
+  musicLoad++;
+  customMusic=null;
+  stopMusic();
+  syncMusic();
+  musicLabel.textContent='Trilha original em loop';
+  try{await storeMusic(null);}catch{}
+};
+void restoreMusic();
 const ROUND_TIME = 180;
 const BLOCKS_PER_FLOOR = 20;
 const FLOORS = 12;
@@ -858,6 +1027,7 @@ function startRound() {
   state.time=ROUND_TIME;
   state.trip=0;
   startAmbientClock();
+  syncMusic(true);
   state.gust=0;
   state.flash=0;
   state.particles=[];
@@ -1111,6 +1281,7 @@ function togglePause() {
   if(state.phase!=='running') return;
   state.paused=!state.paused;
   if(state.paused) stopPack();
+  syncMusic(!state.paused);
   get('pause').textContent=state.paused?'Continuar':'Pausar';
   if(state.paused) overlay('Obra pausada','Pressione Espaço ou use Continuar no painel.');
   else get('overlay').hidden=true;
@@ -1123,6 +1294,7 @@ get('sound').onclick=()=>{
   get('sound').setAttribute('aria-pressed',String(soundEnabled));
   if(soundEnabled){unlockSound();sound('hammer');}
   else stopPack();
+  syncMusic();
 };
 get('connect').onclick=()=>setConnected(!keepConnected);
 get('pause').onclick=togglePause;
@@ -1145,7 +1317,7 @@ window.addEventListener('keydown',event=>{
     event.preventDefault();togglePause();
   }
 });
-window.addEventListener('pagehide',()=>{stopPack();setConnected(false);});
+window.addEventListener('pagehide',()=>{syncMusic(false);stopPack();setConnected(false);});
 window.addEventListener('resize',resize);
 document.addEventListener('fullscreenchange',resize);
 resize();
