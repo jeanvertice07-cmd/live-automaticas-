@@ -20,8 +20,8 @@ h1{font-size:8.1cqw;line-height:.9;letter-spacing:-.07em;margin:0;max-width:64cq
 .meter-label{display:flex;justify-content:space-between;align-items:center;font-size:3.3cqw;font-weight:820;color:#fcf5df}
 .track{height:1.7cqw;border-radius:99px;background:#43576d;overflow:hidden;margin-top:1.25cqw}
 .fill{height:100%;width:0;background:linear-gradient(90deg,#f89339,#ffd86d);border-radius:inherit;transition:width .22s}
-.hud-bottom{margin-top:auto;display:grid;gap:2cqw}
-.notice{min-height:7.2cqw;padding:1.3cqw 2.4cqw;border-radius:2cqw;background:#102139ed;border:1px solid #6785a46e;display:flex;align-items:center;gap:2cqw;font-size:3.3cqw;line-height:1.22;font-weight:760;overflow-wrap:anywhere}
+
+.notice{margin-top:2.2cqw;min-height:5.8cqw;padding:1.3cqw 2.4cqw;border-radius:2cqw;background:#102139ed;border:1px solid #6785a46e;display:flex;align-items:center;gap:2cqw;font-size:3.3cqw;line-height:1.22;font-weight:760;overflow-wrap:anywhere}
 .notice:empty{visibility:hidden}
 .commands{display:flex;gap:1.4cqw;justify-content:center;flex-wrap:wrap;padding:2cqw;background:#0b1829ee;border-radius:2.6cqw;border:1px solid #6785a470}
 .commands span{white-space:nowrap;font-size:3cqw;color:#f8f6ed;font-weight:800;padding:0 1.1cqw}
@@ -37,6 +37,7 @@ button{background:#233853;color:#f0f7ff;border:1px solid #4d6580;border-radius:7
 button.primary{background:#ffd368;color:#142033;border-color:#ffd368;font-weight:800}
 button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:6px;flex-wrap:wrap}
 .overlay button{font-size:3.7cqw}
+.packs{display:grid;gap:7px}.pack{padding:7px;background:#19283e;border-radius:7px}.pack header{margin-bottom:5px}.pack input{display:block;width:100%;font:inherit;font-size:11px;margin-bottom:5px}.pack button{padding:4px 7px;font-size:12px}
 details{margin-top:8px}summary{cursor:pointer;color:#ffdb7a}
 dl{display:grid;grid-template-columns:auto 1fr;gap:4px 9px;margin:8px 0 0}dt{font-weight:800;color:#ffe196}dd{margin:0;color:#c9d7e9}
 .panel-toggle{position:absolute;right:3cqw;bottom:2cqw;padding:.55cqw 1.6cqw;font-size:2.9cqw;opacity:.84}
@@ -51,13 +52,9 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
   <main class="stage" id="stage" tabindex="-1" aria-label="Jogo Derruba a Obra">
     <canvas id="scene" width="540" height="960" aria-label="Canteiro animado em perspectiva isométrica"></canvas>
     <div class="hud">
-      <header class="brand"><h1>Derruba<br>a Obra</h1><span class="clock" id="clock">1:00</span></header>
-      <div class="meter"><div class="meter-label"><span id="goal">Detone antes do 8º andar</span><span id="progress">4 / 8 andares</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
-      <div class="hud-bottom">
-        <div class="notice" id="notice"></div>
-        <div id="destroyed" class="destroyed">0 blocos derrubados</div>
-        <div class="commands" aria-label="Comandos gratuitos pelo chat"><span><b>DERRUBA</b> marreta</span><span><b>VENTO</b> rajada</span><span><b>TERREMOTO</b> tremor</span></div>
-      </div>
+      <header class="brand"><h1>Derruba<br>a Obra</h1><span class="clock" id="clock">3:00</span></header>
+      <div class="meter"><div class="meter-label"><span id="goal">Detone antes do 12º andar</span><span id="progress">4 / 12 andares</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+      <div class="notice" id="notice"></div>
     </div>
     <div class="overlay" id="overlay">
       <strong id="overlay-title">O chat contra o guindaste</strong>
@@ -71,7 +68,7 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
     <section>
       <div class="actions"><button class="primary" id="connect" type="button">Conectar TikFinity</button><button id="pause" type="button" disabled>Pausar</button><button id="fullscreen" type="button">Tela cheia</button><button id="sound" type="button" aria-pressed="true">Som ligado</button></div>
       <p id="connection" role="status">Desconectado. Abra o TikFinity Desktop neste PC.</p>
-      <p>Na captura, <b>Espaço</b> pausa. <b>Esc</b> volta ao painel.</p>
+      <p>Na captura, <b>Espaço</b> pausa. <b>Esc</b> volta ao painel.</p><p>Comandos do chat: <b>DERRUBA</b>, <b>VENTO</b> e <b>TERREMOTO</b>.</p>
     </section>
     <section>
       <strong>Teste fora do ar</strong>
@@ -91,8 +88,14 @@ body.capture{padding:0}.capture .shell{display:block;width:auto}.capture .stage{
     </section>
     <section>
       <strong>Efeitos dos presentes</strong>
-      <dl><dt>Rosa</dt><dd>Marreta na torre.</dd><dt>GG</dt><dd>Chuva de ferramentas.</dd><dt>Coração</dt><dd>Vendaval que arranca blocos.</dd><dt>Boné</dt><dd>Bola de demolição.</dd><dt>Galáxia</dt><dd>Chuva de meteoros.</dd><dt>Leão</dt><dd>Colapso total da torre.</dd></dl>
-      <details><summary>Outros presentes</summary><p>O jogo usa o valor unitário informado pelo TikFinity para escolher os efeitos por faixa. Combos finalizados ampliam o dano. O efeito máximo derruba a torre inteira.</p></details>
+      <dl><dt>Rosa</dt><dd>Marreta na torre.</dd><dt>GG</dt><dd>Chuva de ferramentas.</dd><dt>Coração</dt><dd>Vendaval que arranca blocos.</dd><dt>Boné</dt><dd>Bola de demolição.</dd><dt>Galáxia</dt><dd>Chuva de meteoros.</dd><dt>Leão</dt><dd>Demolição em cadeia.</dd></dl>
+      <details><summary>Outros presentes</summary><p>O jogo usa o valor unitário informado pelo TikFinity para escolher os efeitos por faixa. Combos finalizados ampliam o dano. Cada impacto remove apenas parte da estrutura.</p></details>
+    </section>
+    <section>
+      <strong>Packs de áudio</strong>
+      <p>Adicione seus memes. Cada pack embaralha os arquivos sem repetição até tocar todos. Os arquivos ficam neste navegador.</p>
+      <div class="packs" id="packs"></div>
+      <small id="pack-status" role="status"></small>
     </section>
   </aside>
 </div>
@@ -241,23 +244,74 @@ function drawSite() {
 }
 
 function blockGeometry(index) {
-  return {x:-1.38+(index%3)*.92, y:.22+Math.floor(index/9)*.72, z:-1.39+(Math.floor(index/3)%3)*.92};
+  const cell=index%BLOCKS_PER_FLOOR;
+  const columns=5;
+  return {x:-1.43+(cell%columns)*.575,y:.22+Math.floor(index/BLOCKS_PER_FLOOR)*.48,z:-1.40+Math.floor(cell/columns)*.70};
 }
 
 function drawTower() {
-  const data=state.blocks.map((index)=>({index,...blockGeometry(index)}));
+  const data=state.blocks.map(index=>({index,...blockGeometry(index)}));
   data.sort((a,b)=>a.y-b.y||a.x+a.z-b.x-b.z);
   for(const b of data){
-    const colors=materials[Math.floor(b.index/9)%materials.length];
-    box(b.x,b.y,b.z,.89,.69,.89,colors);
-    if(b.x>.3||b.z>.3){
-      const x=b.x+.09;
-      const z=b.z+.894;
-      const [a,b2,c,d]=[project(x,b.y+.17,z),project(x+.69,b.y+.17,z),project(x+.69,b.y+.55,z),project(x,b.y+.55,z)];
-      polygon([a,b2,c,d],'#182a426b');
-      segment(project(x+.33,b.y+.18,z),project(x+.33,b.y+.54,z),'#ecf5e995',1.15);
-      segment(project(x+.035,b.y+.50,z),project(x+.65,b.y+.50,z),'#f6dfbb7a',1);
+    const floor=Math.floor(b.index/BLOCKS_PER_FLOOR);
+    const colors=materials[floor%materials.length];
+    box(b.x,b.y,b.z,.554,.458,.678,colors);
+    if(b.z>.64){
+      const seamX=b.x+.14;
+      segment(project(seamX,b.y+.24,b.z+.680),project(seamX+.26,b.y+.24,b.z+.680),'#f4d9ae77',.9);
+      if(floor%3===1){
+        const z=b.z+.683;
+        polygon([project(b.x+.10,b.y+.105,z),project(b.x+.44,b.y+.105,z),project(b.x+.44,b.y+.368,z),project(b.x+.10,b.y+.368,z)],'#172845a4');
+        segment(project(b.x+.27,b.y+.115,z),project(b.x+.27,b.y+.358,z),'#d6e6efa0',.85);
+      }
     }
+  }
+}
+
+function materialPile(x,y,z,rows=3) {
+  box(x-.08,y,z-.06,.87,.08,.7,steel);
+  for(let level=0;level<rows;level++){
+    for(let index=0;index<3;index++){
+      box(x+index*.25,y+.08+level*.15,z,.23,.136,.27,earth);
+      if(level<rows-1) box(x+index*.25,y+.08+level*.15,z+.30,.23,.136,.27,earth);
+    }
+  }
+}
+
+function drawWorker(t) {
+  const floor=Math.min(FLOORS-1,Math.floor(state.blocks.length/BLOCKS_PER_FLOOR));
+  const y=.22+floor*.48;
+  const z=1.67;
+  const phase=state.trip;
+  const carrying=phase>.17&&phase<.85;
+  const travel=phase<.17?1-phase/.17:Math.min(1,(phase-.17)/.68);
+  const target=blockGeometry(Math.min(TARGET-1,state.blocks.length)).x;
+  const x=-2.35+(target+2.35)*travel;
+  box(-2.72,y-.13,1.48,4.22,.12,.53,steel);
+  segment(project(-2.65,y-.1,1.96),project(1.42,y-.1,1.96),'#e8b46f',2.2);
+  for(let p=-2.55;p<1.45;p+=.71){
+    segment(project(p,y-.17,1.98),project(p+.32,y-.02,1.98),'#ffd478',2);
+  }
+  materialPile(-2.78,y,1.49,2+Number(!carrying));
+  const gait=Math.sin(t*14)*.13;
+  const bodyY=y+.22+.022*Math.abs(Math.sin(t*14));
+  for(const side of [-1,1]){
+    const hip=project(x+side*.095,bodyY,z+.09);
+    const foot=project(x+side*.105+gait*side,y+.015,z+.095+.05*side);
+    segment(hip,foot,'#26334c',6);
+    segment(foot,[foot[0]+5,foot[1]],'#192033',4);
+  }
+  box(x-.16,bodyY,z-.03,.32,.31,.23,['#ee854e','#a74638','#ffbb74']);
+  segment(project(x-.13,bodyY+.18,z+.203),project(x+.14,bodyY+.18,z+.203),'#ffdf91',3);
+  box(x-.115,bodyY+.31,z,.23,.19,.19,['#c99069','#85534e','#e9b08a']);
+  box(x-.147,bodyY+.49,z-.018,.292,.07,.23,yellow);
+  box(x-.112,bodyY+.55,z,.228,.08,.19,yellow);
+  const handX=x+.24;
+  const handY=bodyY+(carrying?.16:.05);
+  segment(project(x-.14,bodyY+.24,z+.20),project(handX,handY,z+.25),'#ffad73',5);
+  if(carrying){
+    box(handX-.03,handY,z+.19,.21,.13,.22,earth);
+    box(handX,handY+.128,z+.20,.19,.12,.19,earth);
   }
 }
 
@@ -275,10 +329,10 @@ function drawCrane(t) {
   box(3.44,y-.3,z-.05,.56,.27,.48,steel);
   for(let i=-1.6;i<3.75;i+=.42) segment(project(i,y+.04,z+.35),project(i+.36,y+.23,z+.35),'#815416',1.7);
   const carriage=.95+.90*Math.sin(t*2.1);
-  const cableEnd=Math.max(1.35,Math.floor(state.blocks.length/9)*.71+.74)+.26*Math.cos(t*3.9);
+  const cableEnd=Math.max(1.35,Math.floor(state.blocks.length/BLOCKS_PER_FLOOR)*.48+.74)+.26*Math.cos(t*3.9);
   box(carriage,y-.12,z+.04,.32,.22,.25,steel);
   segment(project(carriage+.18,y-.1,z+.22),project(carriage+.18,cableEnd,z+.22),'#d5e2e7',1.8);
-  box(carriage+.02,cableEnd-.26,z+.04,.38,.31,.38,materials[Math.floor(state.blocks.length/9)%materials.length]);
+  box(carriage+.02,cableEnd-.26,z+.04,.38,.31,.38,materials[Math.floor(state.blocks.length/BLOCKS_PER_FLOOR)%materials.length]);
   box(x+.12,y+.23,z+.08,.11,.1,.1,['#ff5454','#c52736','#ff9c72']);
 }
 
@@ -327,8 +381,8 @@ function giftVisual(effect) {
 function drawRubble() {
   for(const debris of state.rubble){
     ctx.globalAlpha=Math.min(.95,debris.life*2);
-    const size=Math.max(.14,Math.min(.66,debris.life*.56));
-    box(debris.x,debris.y,debris.z,size,size*.72,size,materials[Math.floor(debris.index/9)%materials.length]);
+    const size=Math.max(.14,Math.min(.47,debris.life*.43));
+    box(debris.x,debris.y,debris.z,size,size*.72,size,materials[Math.floor(debris.index/BLOCKS_PER_FLOOR)%materials.length]);
   }
   ctx.globalAlpha=1;
 }
@@ -366,6 +420,9 @@ function paint(t) {
   drawSite();
   drawCrane(t);
   drawTower();
+  materialPile(-3.7,.02,2.48,4);
+  materialPile(-2.78,.02,2.72,3);
+  drawWorker(t);
   drawRubble();
   drawEffects(t);
   ctx.restore();
@@ -428,7 +485,11 @@ function sound(kind, power=1) {
     source.connect(filter);filter.connect(gain);gain.connect(audio.destination);
     source.start(t);
   }
-  if(kind==='win') {
+  if(kind==='pickup') {
+    noise(.085,1400,.13);tone(205,113,.10,.105);
+  } else if(kind==='place') {
+    noise(.095,700,.15);tone(115,50,.1,.14);tone(157,100,.075,.075,.07);
+  } else if(kind==='win') {
     [220,330,440,660].forEach((freq,i)=>tone(freq,freq*1.04,.19,.17,i*.09));
   } else if(kind==='lose') {
     [294,196,131].forEach((freq,i)=>tone(freq,freq*.82,.2,.16,i*.09));
@@ -445,12 +506,210 @@ function sound(kind, power=1) {
     if(power>=5) tone(80,28,.37,.14,.11);
   }
 }
-const ROUND_TIME = 60;
-const TARGET = 72;
+const packLabels = {
+  destruction:'Destruição',
+  chatWin:'Vitória do chat',
+  builderWin:'Vitória da obra',
+  ambient:'Memes de intervalo'
+};
+const packFiles = new Map(Object.keys(packLabels).map(key=>[key,[]]));
+const decks = new Map();
+const lastFile = new Map();
+const packRows = new Map();
+let activePack;
+let lastDestructionAt = -Infinity;
+
+function openPackDatabase() {
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)) return reject(new Error('Armazenamento não disponível.'));
+    const request=indexedDB.open('derruba-aos-packs',1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('packs');
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>resolve(request.result);
+  });
+}
+
+async function readPackDatabase() {
+  const db=await openPackDatabase();
+  const transaction=db.transaction('packs','readonly');
+  return new Promise((resolve,reject)=>{
+    const store=transaction.objectStore('packs');
+    for(const key of Object.keys(packLabels)){
+      const request=store.get(key);
+      request.onsuccess=()=>{
+        if(Array.isArray(request.result)) packFiles.set(key,request.result);
+      };
+    }
+    transaction.oncomplete=()=>{db.close();resolve();};
+    transaction.onerror=()=>{db.close();reject(transaction.error);};
+    transaction.onabort=()=>{db.close();reject(transaction.error);};
+  });
+}
+
+async function savePackDatabase(key) {
+  const db=await openPackDatabase();
+  const transaction=db.transaction('packs','readwrite');
+  return new Promise((resolve,reject)=>{
+    transaction.objectStore('packs').put(packFiles.get(key),key);
+    transaction.oncomplete=()=>{db.close();resolve();};
+    transaction.onerror=()=>{db.close();reject(transaction.error);};
+    transaction.onabort=()=>{db.close();reject(transaction.error);};
+  });
+}
+
+function nextPackFile(key) {
+  const files=packFiles.get(key)||[];
+  if(!files.length) return null;
+  let order=decks.get(key);
+  if(!order?.length){
+    order=files.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    if(order.length>1&&order.at(-1)===lastFile.get(key)){
+      [order[0],order[order.length-1]]=[order[order.length-1],order[0]];
+    }
+    decks.set(key,order);
+  }
+  const index=order.pop();
+  lastFile.set(key,index);
+  return files[index];
+}
+
+function stopPack() {
+  if(!activePack) return;
+  const current=activePack;
+  activePack=null;
+  clearTimeout(current.timer);
+  current.player.pause();
+  current.player.removeAttribute('src');
+  URL.revokeObjectURL(current.url);
+}
+
+function playPack(key,{priority=false,preview=false}={}) {
+  if(!preview&&!soundEnabled) return false;
+  if(!packFiles.get(key)?.length) return false;
+  const now=performance.now();
+  if(!preview&&key==='destruction'&&now-lastDestructionAt<3500) return false;
+  if(activePack&&!priority&&!preview) return false;
+  const file=nextPackFile(key);
+  stopPack();
+  if(!preview&&key==='destruction') lastDestructionAt=now;
+  const url=URL.createObjectURL(file);
+  const player=new Audio(url);
+  player.volume=.78;
+  const current={player,url,timer:0};
+  activePack=current;
+  function finish(){
+    if(activePack===current) stopPack();
+  }
+  player.onended=finish;
+  player.onerror=finish;
+  current.timer=setTimeout(finish,18000);
+  player.play().catch(()=>{
+    finish();
+    if(preview) get('pack-status').textContent='O navegador não reproduziu esse arquivo. Tente um MP3 ou WAV.';
+  });
+  return true;
+}
+
+function updatePackRow(key) {
+  const row=packRows.get(key);
+  const size=packFiles.get(key).length;
+  row.count.textContent=packLabels[key]+' · '+size+(size===1?' áudio':' áudios');
+  row.play.disabled=!size;
+  row.clear.disabled=!size;
+}
+
+function buildPackPanel() {
+  for(const [key,label] of Object.entries(packLabels)){
+    const row=document.createElement('div');
+    const count=document.createElement('header');
+    const input=document.createElement('input');
+    const test=document.createElement('button');
+    const clear=document.createElement('button');
+    row.className='pack';
+    input.type='file';
+    input.accept='audio/*,.mp3,.wav,.ogg,.m4a';
+    input.multiple=true;
+    input.setAttribute('aria-label','Adicionar ao pack '+label);
+    test.type=clear.type='button';
+    test.textContent='Testar';
+    test.setAttribute('aria-label','Testar '+label);
+    clear.textContent='Limpar pack';
+    clear.setAttribute('aria-label','Limpar '+label);
+    const actions=document.createElement('div');
+    actions.className='actions';
+    actions.append(test,clear);
+    row.append(count,input,actions);
+    get('packs').append(row);
+    packRows.set(key,{count,play:test,clear});
+    updatePackRow(key);
+    test.onclick=()=>playPack(key,{preview:true});
+    input.onchange=async ()=>{
+      const chosen=Array.from(input.files);
+      input.value='';
+      if(!chosen.length) return;
+      await packsReady;
+      const valid=chosen.filter(file=>file.size>0&&file.size<=12*1024*1024&&(file.type.startsWith('audio/')||/\.(mp3|wav|ogg|m4a)$/i.test(file.name)));
+      const previous=packFiles.get(key);
+      const seen=new Set(previous.map(file=>file.name+':'+file.size));
+      const next=[...previous];
+      for(const file of valid){
+        const id=file.name+':'+file.size;
+        if(!seen.has(id)&&next.length<30){
+          seen.add(id);
+          next.push(file);
+        }
+      }
+      const added=next.length-previous.length;
+      if(!added){
+        get('pack-status').textContent='Nenhum áudio novo. Cada pack aceita até 30 arquivos de até 12 MB.';
+        return;
+      }
+      packFiles.set(key,next);
+      decks.delete(key);
+      updatePackRow(key);
+      try {
+        await savePackDatabase(key);
+        get('pack-status').textContent=added+' áudio(s) adicionado(s) ao pack '+label+'.';
+      } catch {
+        get('pack-status').textContent='Os áudios funcionam nesta aba, mas o navegador não conseguiu salvá-los para a próxima sessão.';
+      }
+    };
+    clear.onclick=async ()=>{
+      stopPack();
+      packFiles.set(key,[]);
+      decks.delete(key);
+      lastFile.delete(key);
+      updatePackRow(key);
+      try {
+        await savePackDatabase(key);
+        get('pack-status').textContent='Pack '+label+' limpo.';
+      } catch {
+        get('pack-status').textContent='O pack foi limpo nesta aba, mas não consegui salvar essa mudança no navegador.';
+      }
+    };
+  }
+}
+
+const packsReady=readPackDatabase().then(()=>{
+  Object.keys(packLabels).forEach(updatePackRow);
+}).catch(()=>{
+  get('pack-status').textContent='O armazenamento local está indisponível. Os áudios funcionarão enquanto a aba estiver aberta.';
+});
+buildPackPanel();
+const ROUND_TIME = 180;
+const BLOCKS_PER_FLOOR = 20;
+const FLOORS = 12;
+const TARGET = BLOCKS_PER_FLOOR * FLOORS;
+const INITIAL_BLOCKS = BLOCKS_PER_FLOOR * 4;
+const TRIP_SECONDS = 2.4;
 const state = {
-  phase:'ready', paused:false, round:0, blocks:Array.from({length:36},(_,i)=>i), time:ROUND_TIME, build:0,
+  phase:'ready', paused:false, round:0, blocks:Array.from({length:INITIAL_BLOCKS},(_,i)=>i), time:ROUND_TIME,
   gust:0, flash:0, flashColor:'#fff', particles:[],
-  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0
+  noticeTime:0, demo:false, demoTime:0, resultTime:0, chat:0, gifts:0, effect:null, rubble:[], destroyed:0, shake:0, trip:0, idleCue:65
 };
 const cooldowns = new Map();
 const recent = new Map();
@@ -472,7 +731,7 @@ const effects = {
   controller:{label:'Tremor no canteiro',color:'#79e6a2',damage:8,particles:58,kind:'quake'},
   clap:{label:'Impacto duplo',color:'#8ff3df',damage:9,particles:68,kind:'quake'},
   galaxy:{label:'Chuva de meteoros',color:'#bb81ff',damage:24,particles:124,kind:'meteor'},
-  lion:{label:'Colapso total',color:'#ff7349',damage:72,particles:210,kind:'collapse'}
+  lion:{label:'Demolição em cadeia',color:'#ff7349',damage:38,particles:210,kind:'collapse'}
 };
 
 const tierEffects = [
@@ -482,7 +741,7 @@ const tierEffects = [
   [100, {label:'Bola de demolição',damage:14,particles:78,kind:'wreck'}],
   [500, {label:'Raio de demolição',damage:20,particles:111,kind:'lightning'}],
   [2000, {label:'Chuva de meteoros',damage:29,particles:150,kind:'meteor'}],
-  [10000, {label:'Colapso em cadeia',damage:46,particles:190,kind:'collapse'}]
+  [10000, {label:'Demolição em cadeia',damage:38,particles:190,kind:'collapse'}]
 ];
 
 const aliases = [
@@ -533,13 +792,14 @@ function startRound() {
   state.phase='running';
   state.paused=false;
   state.round++;
-  state.blocks=Array.from({length:36},(_,i)=>i);
+  state.blocks=Array.from({length:INITIAL_BLOCKS},(_,i)=>i);
   state.rubble=[];
   state.destroyed=0;
   state.shake=0;
   sirenPlayed=false;
   state.time=ROUND_TIME;
-  state.build=.65;
+  state.trip=0;
+  state.idleCue=55+Math.random()*25;
   state.gust=0;
   state.flash=0;
   state.particles=[];
@@ -557,10 +817,11 @@ function result(chatWon) {
   state.resultTime=4.5;
   get('pause').disabled=true;
   const title=chatWon?'O chat venceu!':'O guindaste venceu!';
-  const message=state.blocks.length===0?'A torre veio abaixo.':chatWon?'O chat segurou a obra até o tempo acabar.':'O guindaste chegou a oito andares.';
+  const message=state.blocks.length===0?'A torre veio abaixo.':chatWon?'O chat segurou a obra até o tempo acabar.':'A obra chegou ao último andar.';
   overlay(title,message+' Próxima rodada em 5 segundos.');
   burst(chatWon?114:38,chatWon?'#ffe087':'#bad3e9',3);
   sound(chatWon?'win':'lose');
+  playPack(chatWon?'chatWin':'builderWin',{priority:true});
 }
 
 function damageTower(requested, effect, who, simulated) {
@@ -579,6 +840,7 @@ function damageTower(requested, effect, who, simulated) {
   burst(effect.particles,effect.color,.85+state.blocks.length/17);
   const kind=effect.kind==='meteor'||effect.kind==='collapse'?'crash':effect.kind;
   sound(kind,Math.max(1,requested/4));
+  if(removed.length) playPack('destruction');
   notice((simulated?'Teste · ':'')+who+' · '+effect.label+' · −'+removed.length+(removed.length===1?' bloco':' blocos'),effect.color,3.4);
   syncHud();
 }
@@ -630,7 +892,7 @@ function giftAction(name,value,count,who,simulated=false) {
   }
   const effect=giftEffect(name,value);
   const boost=Math.min(3,Math.sqrt(count));
-  const damage=Math.min(TARGET,Math.round(effect.damage*boost));
+  const damage=Math.min(52,Math.round(effect.damage*boost),Math.max(effect.damage===3?3:5,Math.ceil(state.blocks.length*.34)));
   damageTower(damage,{...effect,label:(count>1?count+'× ':'')+name+' · '+effect.label,particles:Math.round(effect.particles*boost)},who,simulated);
   if(!simulated){
     state.gifts+=count;
@@ -717,11 +979,12 @@ function connectLocal() {
 function setDemo(enabled) {
   state.demo=enabled;
   get('demo').textContent=enabled?'Parar demo':'Demo automática';
-  get('goal').textContent=enabled?'Demonstração · ataques simulados':'Detone antes do 8º andar';
+  get('goal').textContent=enabled?'Demonstração · ataques simulados':'Detone antes do 12º andar';
 }
 
 function setConnected(enabled) {
   keepConnected=enabled;
+  stopPack();
   if(enabled){
     setDemo(false);
     reconnectDelay=1500;
@@ -741,10 +1004,9 @@ function setConnected(enabled) {
 function syncHud() {
   const seconds=Math.ceil(state.time);
   get('clock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-  const progress=state.blocks.length/9;
-  get('progress').textContent=progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+' / 8 andares';
+  const progress=state.blocks.length/BLOCKS_PER_FLOOR;
+  get('progress').textContent=progress.toLocaleString('pt-BR',{maximumFractionDigits:1})+' / '+FLOORS+' andares';
   get('fill').style.width=(state.blocks.length/TARGET*100)+'%';
-  get('destroyed').textContent=state.destroyed+' blocos derrubados';
   get('clock').classList.toggle('urgent',seconds<=10&&state.phase==='running');
 }
 
@@ -791,11 +1053,19 @@ function tick(dt) {
   }
   state.time=Math.max(0,state.time-dt);
   if(state.time<=10 && !sirenPlayed) { sirenPlayed=true;sound('alarm'); }
-  state.build-=dt;
-  if(state.build<=0){
-    addBlocks(1);
-    state.build=state.time<15?.47:.83;
-    if(state.blocks.length%9===0) burst(16,'#ffd772',state.blocks.length/12);
+  state.idleCue-=dt;
+  if(state.idleCue<=0){
+    playPack('ambient');
+    state.idleCue=55+Math.random()*35;
+  }
+  const before=state.trip;
+  state.trip+=dt/TRIP_SECONDS;
+  if(before<.17&&state.trip>=.17) sound('pickup',.6);
+  if(state.trip>=1){
+    state.trip-=1;
+    addBlocks(3);
+    sound('place',.8);
+    if(state.blocks.length%BLOCKS_PER_FLOOR<3) burst(15,'#ffd772',state.blocks.length/45);
   }
   if(state.demo){
     state.demoTime-=dt;
@@ -812,6 +1082,7 @@ function tick(dt) {
 function togglePause() {
   if(state.phase!=='running') return;
   state.paused=!state.paused;
+  if(state.paused) stopPack();
   get('pause').textContent=state.paused?'Continuar':'Pausar';
   if(state.paused) overlay('Obra pausada','Pressione Espaço ou use Continuar no painel.');
   else get('overlay').hidden=true;
@@ -823,6 +1094,7 @@ get('sound').onclick=()=>{
   get('sound').textContent=soundEnabled?'Som ligado':'Som desligado';
   get('sound').setAttribute('aria-pressed',String(soundEnabled));
   if(soundEnabled){unlockSound();sound('hammer');}
+  else stopPack();
 };
 get('connect').onclick=()=>setConnected(!keepConnected);
 get('pause').onclick=togglePause;
@@ -870,7 +1142,7 @@ for(const button of document.querySelectorAll('[data-gift]')){
     giftAction(name,amount,1,'Visitante',true);
   };
 }
-window.addEventListener('pagehide',()=>setConnected(false));
+window.addEventListener('pagehide',()=>{stopPack();setConnected(false);});
 window.addEventListener('resize',resize);
 document.addEventListener('fullscreenchange',resize);
 resize();
